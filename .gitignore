@@ -1,8 +1,6 @@
 # ===== MAVEN =====
 target/
 !.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
 
 # ===== INTELLIJ IDEA =====
 .idea/
@@ -15,12 +13,27 @@ src/main/resources/application.yaml
 src/main/resources/application.yml
 src/main/resources/application.properties
 src/main/resources/application-prod.yaml
+src/main/resources/application-prod.yml
 src/main/resources/application-dev.yaml
+src/main/resources/application-dev.yml
+src/main/resources/application-local.yaml
+src/main/resources/application-local.yml
 
 # ===== OS =====
 .DS_Store
+.DS_Store?
 Thumbs.db
+ehthumbs.db
 
 # ===== LOGS =====
 *.log
 logs/
+
+# ===== COMPILED =====
+*.class
+*.jar
+*.war
+*.ear
+
+# ===== PACKAGE INFO =====
+HELP.md
