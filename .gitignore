@@ -1,0 +1,26 @@
+# ===== MAVEN =====
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# ===== INTELLIJ IDEA =====
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# ===== SENSITIVE CONFIG =====
+src/main/resources/application.yaml
+src/main/resources/application.yml
+src/main/resources/application.properties
+src/main/resources/application-prod.yaml
+src/main/resources/application-dev.yaml
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+
+# ===== LOGS =====
+*.log
+logs/
