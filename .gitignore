@@ -26,3 +26,6 @@ Thumbs.db
 # ===== LOGS =====
 *.log
 logs/
+
+nbactions.xml
+application.yaml
