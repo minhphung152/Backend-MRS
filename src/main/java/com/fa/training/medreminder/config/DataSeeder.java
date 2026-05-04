@@ -1,8 +1,12 @@
 package com.fa.training.medreminder.config;
 
 import com.fa.training.medreminder.entity.Account;
+import com.fa.training.medreminder.entity.Doctor;
+import com.fa.training.medreminder.entity.Patient;
 import com.fa.training.medreminder.entity.Role;
 import com.fa.training.medreminder.repository.contract.IAccountRepository;
+import com.fa.training.medreminder.repository.contract.IDoctorRepository;
+import com.fa.training.medreminder.repository.contract.IPatientRepository;
 import com.fa.training.medreminder.repository.contract.IRoleRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,19 +23,24 @@ public class DataSeeder implements CommandLineRunner {
 
     private final IRoleRepository roleRepository;
     private final IAccountRepository accountRepository;
+    private final IDoctorRepository doctorRepository;
+    private final IPatientRepository patientRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Override
     public void run(String... args) {
         seedRoles();
         seedAdminAccount();
+        seedDoctorAccounts();
+        seedPatientAccounts();
     }
 
     private void seedRoles() {
         if (roleRepository.count() == 0) {
             List<Role> roles = List.of(
-                    Role.builder().name("ADMIN").description("Administrator").build(),
-                    Role.builder().name("USER").description("Regular user").build()
+                    Role.builder().name("ADMIN").build(),
+                    Role.builder().name("DOCTOR").build(),
+                    Role.builder().name("PATIENT").build()
             );
             roleRepository.saveAll(roles);
             log.info("Seeded {} roles", roles.size());
@@ -51,6 +60,166 @@ public class DataSeeder implements CommandLineRunner {
                     .build();
             accountRepository.save(admin);
             log.info("Seeded admin account: username=admin, password=admin123");
+        }
+    }
+    
+    private void seedDoctorAccounts() {
+        if (doctorRepository.count() == 0) {
+            Role doctorRole = roleRepository.findByName("DOCTOR")
+                    .orElseThrow(() -> new RuntimeException("DOCTOR role not found"));
+            
+            //Add accounts first
+            Account acc1 = Account.builder()
+                    .username("doctor1")
+                    .password(passwordEncoder.encode("doctor1"))
+                    .email("doctor1@medreminder.com")
+                    .active(true)
+                    .role(doctorRole)
+                    .build();
+            
+            Account acc2 = Account.builder()
+                    .username("doctor2")
+                    .password(passwordEncoder.encode("doctor2"))
+                    .email("doctor2@medreminder.com")
+                    .active(true)
+                    .role(doctorRole)
+                    .build();
+            
+            Account acc3 = Account.builder()
+                    .username("doctor3")
+                    .password(passwordEncoder.encode("doctor3"))
+                    .email("doctor3@medreminder.com")
+                    .active(true)
+                    .role(doctorRole)
+                    .build();
+            
+            Account acc4 = Account.builder()
+                    .username("doctor4")
+                    .password(passwordEncoder.encode("doctor4"))
+                    .email("doctor4@medreminder.com")
+                    .active(false)
+                    .role(doctorRole)
+                    .build();
+            accountRepository.save(acc1);
+            accountRepository.save(acc2);
+            accountRepository.save(acc3);
+            accountRepository.save(acc4);
+            
+            //Then add doctor
+            Doctor doc1 = Doctor.builder()
+                    .name("Doctor An")
+                    .department("Internal Medicine")
+                    .account(acc1)
+                    .build();
+            
+            Doctor doc2 = Doctor.builder()
+                    .name("Doctor Binh")
+                    .department("External Medicine")
+                    .account(acc2)
+                    .build();
+            
+            Doctor doc3 = Doctor.builder()
+                    .name("Doctor Cuong")
+                    .department("Pediatrics")
+                    .account(acc3)
+                    .build();
+            
+            Doctor doc4 = Doctor.builder()
+                    .name("Doctor Dung")
+                    .department("Obstetrics and Gynecology")
+                    .account(acc4)
+                    .build();
+            
+            doctorRepository.save(doc1);
+            doctorRepository.save(doc2);
+            doctorRepository.save(doc3);
+            doctorRepository.save(doc4);
+            
+            log.info("Seeded doctor account successfully!");
+        }
+    }
+    
+    private void seedPatientAccounts() {
+        if (patientRepository.count() == 0) {
+            Role patientRole = roleRepository.findByName("PATIENT")
+                    .orElseThrow(() -> new RuntimeException("PATIENT role not found"));
+            
+            //Add accounts first
+            Account acc1 = Account.builder()
+                    .username("patient1")
+                    .password(passwordEncoder.encode("patient1"))
+                    .email("patient1@medreminder.com")
+                    .active(true)
+                    .role(patientRole)
+                    .build();
+            
+            Account acc2 = Account.builder()
+                    .username("patient2")
+                    .password(passwordEncoder.encode("patient2"))
+                    .email("patient2@medreminder.com")
+                    .active(true)
+                    .role(patientRole)
+                    .build();
+            
+            Account acc3 = Account.builder()
+                    .username("patient3")
+                    .password(passwordEncoder.encode("patient3"))
+                    .email("patient3@medreminder.com")
+                    .active(true)
+                    .role(patientRole)
+                    .build();
+            
+            Account acc4 = Account.builder()
+                    .username("patient4")
+                    .password(passwordEncoder.encode("patient4"))
+                    .email("patient4@medreminder.com")
+                    .active(true)
+                    .role(patientRole)
+                    .build();
+            accountRepository.save(acc1);
+            accountRepository.save(acc2);
+            accountRepository.save(acc3);
+            accountRepository.save(acc4);
+            
+            //Then add patient
+            Patient pat1 = Patient.builder()
+                    .name("Patient AnhNV")
+                    .gender(true)
+                    .weight(50F)
+                    .height(150F)
+                    .account(acc1)
+                    .build();
+            
+            Patient pat2 = Patient.builder()
+                    .name("Patient BinhNV")
+                    .gender(false)
+                    .weight(58F)
+                    .height(154F)
+                    .account(acc2)
+                    .build();
+            
+            Patient pat3 = Patient.builder()
+                    .name("Patient CuongPQ")
+                    .gender(false)
+                    .weight(45F)
+                    .height(148F)
+                    .account(acc3)
+                    .build();
+            
+            Patient pat4 = Patient.builder()
+                    .name("Patient DungND")
+                    .gender(true)
+                    .weight(66F)
+                    .height(167F)
+                    .account(acc4)
+                    .build();
+            
+            patientRepository.save(pat1);
+            patientRepository.save(pat2);
+            patientRepository.save(pat3);
+            patientRepository.save(pat4);
+            
+            log.info("Seeded patient account successfully!");
         }
     }
 }

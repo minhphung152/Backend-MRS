@@ -13,8 +13,6 @@ public interface IAccountDal {
 
     Account save(Account account);
 
-    void deleteById(Long id);
-
     Optional<Account> findByUsername(String username);
 
     Optional<Account> findByEmail(String email);
@@ -22,4 +20,10 @@ public interface IAccountDal {
     boolean existsByUsername(String username);
 
     boolean existsByEmail(String email);
+    
+    boolean existsByUsernameAndIdNot(String username, Long id);
+
+    boolean existsByEmailAndIdNot(String email, Long id);
+    
+    void updateAccountStatus(Long accountId, boolean status);
 }
