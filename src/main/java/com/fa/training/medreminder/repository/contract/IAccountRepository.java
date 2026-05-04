@@ -1,7 +1,7 @@
 package com.fa.training.medreminder.repository.contract;
 
 import com.fa.training.medreminder.entity.Account;
-import com.fa.training.medreminder.repository.IGenericRepository;
+import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.Modifying;
@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 
-public interface IAccountRepository extends IGenericRepository<Account, Long> {
+public interface IAccountRepository extends JpaRepository<Account, Long> {
 
     Optional<Account> findByUsername(String username);
 

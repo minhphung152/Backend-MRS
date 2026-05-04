@@ -1,14 +1,14 @@
 package com.fa.training.medreminder.repository.contract;
 
 import com.fa.training.medreminder.entity.RefreshToken;
-import com.fa.training.medreminder.repository.IGenericRepository;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
-public interface IRefreshTokenRepository extends IGenericRepository<RefreshToken, Long> {
+public interface IRefreshTokenRepository  extends JpaRepository<RefreshToken, Long> {
 
     Optional<RefreshToken> findByToken(String token);
 
