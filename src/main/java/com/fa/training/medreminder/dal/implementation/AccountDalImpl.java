@@ -31,11 +31,6 @@ public class AccountDalImpl implements IAccountDal {
     }
 
     @Override
-    public void deleteById(Long id) {
-        accountRepository.deleteById(id);
-    }
-
-    @Override
     public Optional<Account> findByUsername(String username) {
         return accountRepository.findByUsername(username);
     }
@@ -53,5 +48,20 @@ public class AccountDalImpl implements IAccountDal {
     @Override
     public boolean existsByEmail(String email) {
         return accountRepository.existsByEmail(email);
+    }
+
+    @Override
+    public void updateAccountStatus(Long accountId, boolean status) {
+        accountRepository.updateAccountStatus(accountId, status);
+    }
+
+    @Override
+    public boolean existsByUsernameAndIdNot(String username, Long id) {
+        return accountRepository.existsByUsernameAndIdNot(username, id);
+    }
+
+    @Override
+    public boolean existsByEmailAndIdNot(String email, Long id) {
+        return accountRepository.existsByEmailAndIdNot(email, id);
     }
 }

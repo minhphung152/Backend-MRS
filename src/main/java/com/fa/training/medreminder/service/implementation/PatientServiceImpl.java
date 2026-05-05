@@ -1,0 +1,88 @@
+package com.fa.training.medreminder.service.implementation;
+
+import com.fa.training.medreminder.common.ApiResponse;
+import com.fa.training.medreminder.dal.contract.IAccountDal;
+import com.fa.training.medreminder.dal.contract.IDoctorDal;
+import com.fa.training.medreminder.dal.contract.IPatientDal;
+import com.fa.training.medreminder.dto.patient.PatientRequestDto;
+import com.fa.training.medreminder.dto.patient.PatientResponseDto;
+import com.fa.training.medreminder.entity.Account;
+import com.fa.training.medreminder.entity.Doctor;
+import com.fa.training.medreminder.entity.Patient;
+import com.fa.training.medreminder.exception.DuplicateResourceException;
+import com.fa.training.medreminder.exception.ResourceNotFoundException;
+import com.fa.training.medreminder.mapper.PatientMapper;
+import com.fa.training.medreminder.service.contract.IPatientService;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+@Service
+public class PatientServiceImpl implements IPatientService {
+    
+    @Autowired
+    private IPatientDal patientDal;
+    
+    @Autowired
+    private IDoctorDal doctorDal;
+    
+    @Autowired
+    private IAccountDal accountDal;
+    
+    @Autowired
+    private PatientMapper patientMapper;
+
+    @Override
+    public ApiResponse<List<PatientResponseDto>> findAll() {
+        return ApiResponse.success(patientDal.getAllPatients().stream().map(patientMapper::toDto).toList());
+    }
+
+    @Override
+    public ApiResponse<PatientResponseDto> findById(Long id) {
+        Patient patient = patientDal.getPatientById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Patient not found with id: " + id));
+        return ApiResponse.success(patientMapper.toDto(patient));
+    }
+
+    @Override
+    public ApiResponse<List<PatientResponseDto>> findByDoctorId(Long doctorId) {
+        return ApiResponse.success(patientDal.getPatientsByDoctor(doctorId).stream().map(patientMapper::toDto).toList());
+    }
+
+    @Override
+    public ApiResponse<PatientResponseDto> create(PatientRequestDto patientDto) {
+        Account account = accountDal.findById(patientDto.getAccountId())
+                .orElseThrow(() -> new ResourceNotFoundException("Patient not found with account id: " + patientDto.getAccountId()));
+        
+        if (patientDal.existsByAccountId(patientDto.getAccountId())) {
+            throw new DuplicateResourceException("Account id " + patientDto.getAccountId() + " already assigned!");
+        }
+        
+        Patient patient = patientMapper.toEntity(patientDto, account);
+        return ApiResponse.success(patientMapper.toDto(patientDal.savePatient(patient)));
+    }
+
+    @Override
+    public ApiResponse<PatientResponseDto> update(Long id, PatientRequestDto patientDto) {
+        Patient patient = patientDal.getPatientById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Patient not found with id: " + id));
+        patient.setName(patientDto.getName());
+        patient.setWeight(patientDto.getWeight());
+        patient.setHeight(patientDto.getHeight());
+        patient.setGender(patientDto.isGender());
+        return ApiResponse.success("Patient updated successfully", patientMapper.toDto(patientDal.savePatient(patient)));
+    }
+
+    @Override
+    public boolean assignDoctorToPatient(Long doctorId, Long patientId) {
+        
+        Doctor doctor = doctorDal.getDoctorById(doctorId)
+                .orElseThrow(() -> new ResourceNotFoundException("Doctor not found with doctor id: " + doctorId));
+        
+        if (!patientDal.getPatientById(patientId).isPresent()) {
+            throw new ResourceNotFoundException("Patient not found with patient id: " + patientId);
+        }
+        
+        return patientDal.assignDoctorToPatient(doctor, patientId);
+    }
+}

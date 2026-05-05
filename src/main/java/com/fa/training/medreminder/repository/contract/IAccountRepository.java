@@ -4,6 +4,11 @@ import com.fa.training.medreminder.entity.Account;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
+
 public interface IAccountRepository extends JpaRepository<Account, Long> {
 
     Optional<Account> findByUsername(String username);
@@ -13,4 +18,13 @@ public interface IAccountRepository extends JpaRepository<Account, Long> {
     boolean existsByUsername(String username);
 
     boolean existsByEmail(String email);
+    
+    boolean existsByUsernameAndIdNot(String username, Long id);
+
+    boolean existsByEmailAndIdNot(String email, Long id);
+
+    @Transactional
+    @Modifying
+    @Query("UPDATE Account a SET a.active = :isActive WHERE a.id = :id")
+    void updateAccountStatus(@Param("id") Long id, @Param("isActive") boolean isActive);
 }
