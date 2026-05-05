@@ -2,7 +2,6 @@ package com.fa.training.medreminder.mapper;
 
 import com.fa.training.medreminder.dto.account.AccountCreateRequestDto;
 import com.fa.training.medreminder.dto.account.AccountResponseDto;
-import com.fa.training.medreminder.dto.account.AccountUpdateRequestDto;
 import com.fa.training.medreminder.entity.Account;
 import com.fa.training.medreminder.entity.Role;
 import org.springframework.beans.factory.annotation.Autowired;

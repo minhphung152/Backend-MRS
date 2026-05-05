@@ -1,6 +1,7 @@
 package com.fa.training.medreminder.service.implementation;
 
 import com.fa.training.medreminder.common.ApiResponse;
+import com.fa.training.medreminder.common.PagedResponse;
 import com.fa.training.medreminder.dal.contract.IAccountDal;
 import com.fa.training.medreminder.dal.contract.IRoleDal;
 import com.fa.training.medreminder.dto.account.AccountCreateRequestDto;
@@ -18,6 +19,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.stream.Collectors;
+
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Service
@@ -111,5 +115,18 @@ public class AccountServiceImpl implements IAccountService {
         account.setPassword(encodedPassword);
         
         accountDal.save(account);
+    }
+
+    @Override
+    public ApiResponse<PagedResponse<AccountResponseDto>> search(String keyword, Long roleId, int page, int size) {
+      Pageable pageable = PageRequest.of(page - 1, size);
+      var accountPage = accountDal.search(keyword, roleId, pageable);
+      var response = new PagedResponse<AccountResponseDto>();
+      response.setContent(accountPage.getContent().stream().map(accountMapper::toDto).collect(Collectors.toList()));
+      response.setPage(accountPage.getNumber() + 1);
+      response.setSize(accountPage.getSize());
+      response.setTotalElements(accountPage.getTotalElements());
+      response.setTotalPages(accountPage.getTotalPages());
+      return ApiResponse.success(response);
     }
 }
