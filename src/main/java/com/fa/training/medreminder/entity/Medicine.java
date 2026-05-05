@@ -39,6 +39,7 @@ public class Medicine {
     @Column(name = "pack", columnDefinition = "TEXT")
     private String pack;
 
+    @Builder.Default
     @Column(name = "is_active")
     private boolean isActive = true;
 }
