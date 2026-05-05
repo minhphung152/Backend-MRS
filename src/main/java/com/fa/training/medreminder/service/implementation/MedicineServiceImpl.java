@@ -41,6 +41,11 @@ public class MedicineServiceImpl implements IMedicineService {
 
     @Override
     public List<MedicineResponse> getAllMedicinesFromApi() throws Exception {
+
+        if(medicineRepository.count() > 0) {
+            medicineRepository.deleteAll();
+        }
+
         List<MedicineResponse> allMedicines = new ArrayList<>();
 
         int skipCount = 0;
