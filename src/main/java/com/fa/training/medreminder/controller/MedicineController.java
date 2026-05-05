@@ -30,9 +30,10 @@ public class MedicineController {
     @GetMapping("/search")
     public PagedResponse<MedicineResponse> searchMedicines(
             @RequestParam(required = false) String name,
-            @RequestParam(defaultValue = "0") int page
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "0") int size
     ) throws Exception {
-        return medicineService.findByNameContainingIgnoreCase(name, page);
+        return medicineService.findByNameContainingIgnoreCase(name, page, size);
     }
 
 

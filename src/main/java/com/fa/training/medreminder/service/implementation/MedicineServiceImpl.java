@@ -74,9 +74,9 @@ public class MedicineServiceImpl implements IMedicineService {
     }
 
     @Override
-    public PagedResponse<MedicineResponse> findByNameContainingIgnoreCase(String keyword, int page) {
+    public PagedResponse<MedicineResponse> findByNameContainingIgnoreCase(String keyword, int page, int size) {
 
-        Pageable pageable = PageRequest.of(page, 10);
+        Pageable pageable = PageRequest.of(page, size);
         Page<Medicine> medicinesPage;
 
         if (keyword == null || keyword.trim().isEmpty()) {
