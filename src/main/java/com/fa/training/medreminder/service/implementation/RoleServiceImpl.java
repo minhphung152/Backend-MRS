@@ -45,7 +45,6 @@ public class RoleServiceImpl implements IRoleService {
         Role role = roleDal.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Role not found with id: " + id));
         role.setName(roleDto.getName());
-        role.setDescription(roleDto.getDescription());
         return roleMapper.toDto(roleDal.save(role));
     }
 

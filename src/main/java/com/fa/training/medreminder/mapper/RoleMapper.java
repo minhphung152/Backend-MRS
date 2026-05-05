@@ -12,7 +12,6 @@ public class RoleMapper {
         return RoleDto.builder()
                 .id(role.getId())
                 .name(role.getName())
-                .description(role.getDescription())
                 .createdAt(role.getCreatedAt())
                 .build();
     }
@@ -22,7 +21,6 @@ public class RoleMapper {
         return Role.builder()
                 .id(dto.getId())
                 .name(dto.getName())
-                .description(dto.getDescription())
                 .build();
     }
 }

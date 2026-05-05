@@ -1,14 +1,28 @@
 package com.fa.training.medreminder.service.contract;
 
-import com.fa.training.medreminder.dto.account.AccountDto;
+import com.fa.training.medreminder.common.ApiResponse;
+import com.fa.training.medreminder.dto.account.AccountCreateRequestDto;
+import com.fa.training.medreminder.dto.account.AccountResponseDto;
+import com.fa.training.medreminder.dto.account.AccountUpdateRequestDto;
+import com.fa.training.medreminder.dto.account.PasswordResetDto;
 
 import java.util.List;
 
 public interface IAccountService {
 
-    List<AccountDto> findAll();
+    ApiResponse<List<AccountResponseDto>> findAll();
 
-    AccountDto findById(Long id);
+    ApiResponse<AccountResponseDto> findById(Long id);
+    
+    ApiResponse<AccountResponseDto> create(AccountCreateRequestDto dto);
+    
+    ApiResponse<AccountResponseDto> update(Long id, AccountUpdateRequestDto dto);
+    
+    ApiResponse<List<AccountResponseDto>> findByUsername(String username);
 
-    void delete(Long id);
+    ApiResponse<List<AccountResponseDto>> findByEmail(String email);
+    
+    void updateAccountStatus(Long accountId, boolean status);
+
+    void resetPassword(Long id, PasswordResetDto dto);
 }
