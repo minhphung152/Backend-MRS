@@ -41,7 +41,7 @@ public class AuthServiceImpl implements IAuthService {
     @Override
     @Transactional
     public LoginResponse login(LoginRequest request) {
-        authenticationManager.authenticate(
+        authenticationManager.authenticate(// Xác thực username + password, so sánh password (BCrypt)
                 new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
         );
 
