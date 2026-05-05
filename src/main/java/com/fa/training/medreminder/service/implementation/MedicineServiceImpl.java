@@ -6,7 +6,6 @@ import com.fa.training.medreminder.dto.medicine.MedicineResponse;
 import com.fa.training.medreminder.entity.Medicine;
 import com.fa.training.medreminder.mapper.MedicineMapper;
 import com.fa.training.medreminder.repository.contract.IMedicineRepository;
-import com.fa.training.medreminder.repository.contract.IRoleRepository;
 import com.fa.training.medreminder.service.contract.IMedicineService;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
