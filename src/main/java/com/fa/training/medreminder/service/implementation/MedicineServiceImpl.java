@@ -46,12 +46,12 @@ public class MedicineServiceImpl implements IMedicineService {
         int skipCount = 0;
         int maxResultCount = 100;
 
-        while (true) {
+//        while (true) {
             List<MedicineResponse> page = getMedicinePage(skipCount, maxResultCount);
 
-            if (page == null || page.isEmpty()) {
-                break;
-            }
+//            if (page == null || page.isEmpty()) {
+//                break;
+//            }
 
             List<Medicine> entities = page.stream()
                     .map(MedicineMapper::toEntity)
@@ -63,12 +63,12 @@ public class MedicineServiceImpl implements IMedicineService {
             System.out.println("Loaded: " + allMedicines.size());
 
 
-            if (page.size() < maxResultCount) {
-                break;
-            }
+//            if (page.size() < maxResultCount) {
+//                break;
+//            }
 
-            skipCount += maxResultCount;
-        }
+//            skipCount += maxResultCount;
+//        }
 
         return allMedicines;
     }
