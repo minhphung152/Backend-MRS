@@ -32,7 +32,7 @@ public class Prescription {
     private Doctor doctor;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "patient_id", nullable = false)
+    @JoinColumn(name = "patient_id")
     private Patient patient;
 
     @Column(name = "diagnosis", columnDefinition = "TEXT")
