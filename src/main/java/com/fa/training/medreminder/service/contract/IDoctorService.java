@@ -16,4 +16,6 @@ public interface IDoctorService {
     ApiResponse<DoctorResponseDto> create(DoctorRequestDto doctorDto);
 
     ApiResponse<DoctorResponseDto> update(Long id, DoctorRequestDto doctorDto);
+
+    ApiResponse<DoctorResponseDto> findByAccountId(Long accountId);
 }

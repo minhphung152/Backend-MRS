@@ -19,4 +19,6 @@ public interface IPatientRepository extends JpaRepository<Patient, Long> {
     @Modifying
     @Query("UPDATE Patient p SET p.assignedDoctor = :doctor WHERE p.id = :patientId")
     int assignDoctorToPatient(@Param("doctor") Doctor doctor, @Param("patientId") Long patientId);
+
+    Patient findByAccountId(Long accountId);
 }

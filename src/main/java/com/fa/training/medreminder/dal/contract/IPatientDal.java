@@ -18,4 +18,6 @@ public interface IPatientDal {
     Patient savePatient(Patient patient);
 
     boolean assignDoctorToPatient(Doctor doctor, Long patientId);
+
+    Patient getPatientByAccountId(Long accountId);
 }

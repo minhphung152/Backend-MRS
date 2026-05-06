@@ -34,6 +34,11 @@ public class PatientController {
         return patientService.findById(id);
     }
 
+    @GetMapping("/account/{id}")
+    public ApiResponse<PatientResponseDto> getByAccountId(@PathVariable Long id) {
+        return patientService.findByAccountId(id);
+    }
+
     @GetMapping("/by-doctor/{doctorId}")
     public ApiResponse<List<PatientResponseDto>> getByDoctor(@PathVariable Long doctorId) {
         return patientService.findByDoctorId(doctorId);

@@ -9,4 +9,6 @@ public interface IDoctorRepository extends JpaRepository<Doctor, Long> {
     List<Doctor> findByDepartmentContaining(String department);
 
     boolean existsByAccountId(Long accountId);
+
+    Doctor findByAccountId(Long accountId);
 }

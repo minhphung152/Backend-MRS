@@ -15,4 +15,6 @@ public interface IDoctorDal {
     boolean existsByAccountId(Long accountId);
 
     Doctor saveDoctor(Doctor doctor);
+
+    Doctor getDoctorByAccountId(Long accountId);
 }
