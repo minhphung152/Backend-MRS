@@ -24,10 +24,10 @@ public class DoctorDalImpl implements IDoctorDal {
         return doctorRepository.findById(id);
     }
 
-    @Override
-    public Optional<Doctor> getDoctorByAccountId(Long accountId) {
-        return doctorRepository.findByAccountId(accountId);
-    }
+//    @Override
+//    public Optional<Doctor> getDoctorByAccountId(Long accountId) {
+//        return doctorRepository.findByAccountId(accountId);
+//    }
 
     @Override
     public List<Doctor> getDoctorsByDepartment(String department) {

@@ -11,5 +11,5 @@ public interface IDoctorRepository extends JpaRepository<Doctor, Long> {
 
     boolean existsByAccountId(Long accountId);
 
-    Optional<Doctor> findByAccountId(Long accountId);
+    Doctor findByAccountId(Long accountId);
 }

@@ -37,6 +37,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -162,7 +163,7 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
     private Doctor resolveDoctor(String username) {
         Account account = accountDal.findByUsername(username)
                 .orElseThrow(() -> new ResourceNotFoundException("Account not found: " + username));
-        return doctorDal.getDoctorByAccountId(account.getId())
+        return Optional.ofNullable(doctorDal.getDoctorByAccountId(account.getId()))
                 .orElseThrow(() -> new ResourceNotFoundException("Doctor profile not found for account: " + username));
     }
 }
