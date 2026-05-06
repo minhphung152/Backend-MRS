@@ -31,4 +31,7 @@ public class Doctor {
 
     @OneToMany(mappedBy = "assignedDoctor", cascade = CascadeType.ALL)
     private List<Patient> patients;
+
+    @OneToMany(mappedBy = "doctor", cascade = CascadeType.ALL)
+    private List<Prescription> prescriptions;
 }
