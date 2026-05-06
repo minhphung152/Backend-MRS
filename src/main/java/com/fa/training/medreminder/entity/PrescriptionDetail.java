@@ -1,11 +1,11 @@
 package com.fa.training.medreminder.entity;
 
+import com.fa.training.medreminder.entity.enums.FrequencyType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -31,28 +31,33 @@ public class PrescriptionDetail {
     @JoinColumn(name = "medicine_id", nullable = false)
     private Medicine medicine;
 
-    @Column(name = "dosage", length = 50, nullable = false)
+    @Column(length = 50, nullable = false)
     private String dosage;
 
-    @Column(name = "frequency_type", length = 20, nullable = false)
-    private String frequencyType;
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    private FrequencyType frequencyType;
 
-    @Column(name = "frequency_values", length = 255)
+    @Column(length = 255)
     private String frequencyValues;
 
-    @Column(name = "start_date", nullable = false)
+    @Column(nullable = false)
     private LocalDate startDate;
 
-    @Column(name = "end_date", nullable = false)
+    @Column(nullable = false)
     private LocalDate endDate;
 
-    @Column(name = "note", columnDefinition = "TEXT")
+    @Column(columnDefinition = "TEXT")
     private String note;
 
-    @CreationTimestamp
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(nullable = false)
     private LocalDateTime createdAt;
 
     @OneToMany(mappedBy = "prescriptionDetail", cascade = CascadeType.ALL)
     private List<MedicationSchedule> medicationSchedules;
+
+    @PrePersist
+    protected void onCreate() {
+        this.createdAt = LocalDateTime.now();
+    }
 }
