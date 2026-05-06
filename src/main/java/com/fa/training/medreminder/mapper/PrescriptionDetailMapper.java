@@ -44,7 +44,7 @@ public class PrescriptionDetailMapper {
                 .prescriptionId(prescriptionDetail.getPrescription() != null ? prescriptionDetail.getPrescription().getId() : null)
                 .medicineId(prescriptionDetail.getMedicine() != null ? prescriptionDetail.getMedicine().getId() : null)
                 .dosage(prescriptionDetail.getDosage())
-                .frequencyType(prescriptionDetail.getFrequencyType())
+                .frequencyType(String.valueOf(prescriptionDetail.getFrequencyType()))
                 .frequencyValues(prescriptionDetail.getFrequencyValues())
                 .startDate(prescriptionDetail.getStartDate())
                 .endDate(prescriptionDetail.getEndDate())

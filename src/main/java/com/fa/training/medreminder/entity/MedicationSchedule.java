@@ -31,6 +31,7 @@ public class MedicationSchedule {
     private LocalTime takeTime;
 
     @Column(length = 20, nullable = false)
+    @Enumerated(EnumType.STRING)
     private MealContext mealContext;
 
     @Column(nullable = false)

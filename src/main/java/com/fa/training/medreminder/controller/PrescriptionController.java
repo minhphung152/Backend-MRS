@@ -11,12 +11,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -52,5 +47,12 @@ public class PrescriptionController {
             @PathVariable Long patientId,
             Authentication authentication) {
         return prescriptionService.assignPatient(prescriptionId, patientId, authentication.getName());
+    }
+
+    @GetMapping("/findAll/{doctorId}")
+    @Operation(summary = "Find all prescription by doctorID")
+    public ApiResponse<List<PrescriptionResponseDto>> findAllPrescriptionByDoctorId(
+            @PathVariable Long doctorId) {
+        return prescriptionService.findByDoctorid(doctorId);
     }
 }

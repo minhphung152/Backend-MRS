@@ -20,6 +20,9 @@ import com.fa.training.medreminder.entity.Medicine;
 import com.fa.training.medreminder.entity.Patient;
 import com.fa.training.medreminder.entity.Prescription;
 import com.fa.training.medreminder.entity.PrescriptionDetail;
+import com.fa.training.medreminder.entity.enums.FrequencyType;
+import com.fa.training.medreminder.entity.enums.MealContext;
+import com.fa.training.medreminder.entity.enums.PrescriptionStatus;
 import com.fa.training.medreminder.exception.ResourceNotFoundException;
 import com.fa.training.medreminder.mapper.MedicationScheduleMapper;
 import com.fa.training.medreminder.mapper.PrescriptionDetailMapper;
@@ -32,14 +35,15 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class PrescriptionServiceImpl implements IPrescriptionService {
 
-    private static final String STATUS_DRAFT = "DRAFT";
-    private static final String STATUS_ACTIVE = "ACTIVE";
+//    private static final String STATUS_DRAFT = "DRAFT";
+//    private static final String STATUS_ACTIVE = "ACTIVE";
 
     private final IPrescriptionDal prescriptionDal;
     private final IPrescriptionDetailDal prescriptionDetailDal;
@@ -51,6 +55,8 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
     private final PrescriptionMapper prescriptionMapper;
     private final PrescriptionDetailMapper prescriptionDetailMapper;
     private final MedicationScheduleMapper medicationScheduleMapper;
+    private final PrescriptionStatus STATUS_DRAFT = PrescriptionStatus.DRAFT;
+    private final PrescriptionStatus STATUS_ACTIVE = PrescriptionStatus.ACTIVE;
 
     @Override
     @Transactional
@@ -94,7 +100,7 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
                     .prescription(prescription)
                     .medicine(medicine)
                     .dosage(item.getDosage())
-                    .frequencyType(item.getFrequencyType())
+                    .frequencyType(FrequencyType.valueOf(item.getFrequencyType()))
                     .frequencyValues(item.getFrequencyValues())
                     .startDate(item.getStartDate())
                     .endDate(item.getEndDate())
@@ -108,7 +114,7 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
                 MedicationSchedule schedule = MedicationSchedule.builder()
                         .prescriptionDetail(savedDetail)
                         .takeTime(scheduleItem.getTakeTime())
-                        .mealContext(scheduleItem.getMealContext())
+                        .mealContext(MealContext.valueOf(scheduleItem.getMealContext()))
                         .build();
 
                 MedicationSchedule savedSchedule = medicationScheduleDal.save(schedule);
@@ -140,6 +146,17 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
 
         Prescription saved = prescriptionDal.save(prescription);
         return ApiResponse.success("Patient assigned and prescription activated", prescriptionMapper.toDto(saved));
+    }
+
+    @Override
+    public ApiResponse<List<PrescriptionResponseDto>> findByDoctorid(Long doctorId) {
+        List<Prescription> result = prescriptionDal.findByDoctorId(doctorId);
+
+        List<PrescriptionResponseDto> responseList = result.stream()
+                .map(prescriptionMapper::toDto)
+                .toList();
+
+        return ApiResponse.success("Prescriptions retrieved successfully", responseList);
     }
 
     private Doctor resolveDoctor(String username) {
