@@ -1,5 +1,6 @@
 package com.fa.training.medreminder.dto.prescription;
 
+import com.fa.training.medreminder.entity.enums.PrescriptionStatus;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -23,7 +24,7 @@ public class PrescriptionRequestDto {
     private String diagnosis;
     
     @NotBlank
-    private String status;
+    private PrescriptionStatus status;
     
     @NotNull
     private LocalDate issueDate;

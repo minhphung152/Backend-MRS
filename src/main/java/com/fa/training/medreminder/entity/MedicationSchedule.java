@@ -1,11 +1,11 @@
 package com.fa.training.medreminder.entity;
 
+import com.fa.training.medreminder.entity.enums.MealContext;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -31,7 +31,7 @@ public class MedicationSchedule {
     private LocalTime takeTime;
 
     @Column(length = 20, nullable = false)
-    private String mealContext;
+    private MealContext mealContext;
 
     @Column(nullable = false)
     private LocalDateTime createdAt;

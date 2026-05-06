@@ -1,5 +1,6 @@
 package com.fa.training.medreminder.dto.prescriptiondetail;
 
+import com.fa.training.medreminder.entity.enums.FrequencyType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -21,7 +22,7 @@ public class PrescriptionDetailRequestDto {
     private String dosage;
 
     @NotBlank
-    private String frequencyType;
+    private FrequencyType frequencyType;
 
     private String frequencyValues;
 
