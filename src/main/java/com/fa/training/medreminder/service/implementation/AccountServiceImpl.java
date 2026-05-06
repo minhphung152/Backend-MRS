@@ -120,7 +120,7 @@ public class AccountServiceImpl implements IAccountService {
     @Override
     public ApiResponse<PagedResponse<AccountResponseDto>> search(String keyword, Long roleId, int page, int size) {
       Pageable pageable = PageRequest.of(page - 1, size);
-      var accountPage = accountDal.search(keyword, roleId, pageable);
+      var accountPage = accountDal.search(keyword, (roleId == null || roleId == 0) ? null : roleId, pageable);
       var response = new PagedResponse<AccountResponseDto>();
       response.setContent(accountPage.getContent().stream().map(accountMapper::toDto).collect(Collectors.toList()));
       response.setPage(accountPage.getNumber() + 1);

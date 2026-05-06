@@ -12,6 +12,5 @@ public class RoleDto {
 
     private Long id;
     private String name;
-    private String description;
     private LocalDateTime createdAt;
 }
