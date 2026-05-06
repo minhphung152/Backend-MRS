@@ -43,4 +43,9 @@ public class DoctorDalImpl implements IDoctorDal {
     public boolean existsByAccountId(Long accountId) {
         return doctorRepository.existsByAccountId(accountId);
     }
+
+    @Override
+    public Doctor getDoctorByAccountId(Long accountId) {
+        return doctorRepository.findByAccountId(accountId);
+    }
 }

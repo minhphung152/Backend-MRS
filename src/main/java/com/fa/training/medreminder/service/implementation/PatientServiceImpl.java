@@ -85,4 +85,10 @@ public class PatientServiceImpl implements IPatientService {
         
         return patientDal.assignDoctorToPatient(doctor, patientId);
     }
+
+    @Override
+    public ApiResponse<PatientResponseDto> findByAccountId(Long accountId) {
+        Patient patient = patientDal.getPatientByAccountId(accountId);
+        return ApiResponse.success(patientMapper.toDto(patient));
+    }
 }

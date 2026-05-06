@@ -1,5 +1,6 @@
 package com.fa.training.medreminder.service.implementation;
 
+import com.fa.training.medreminder.common.ApiResponse;
 import com.fa.training.medreminder.dal.contract.IRoleDal;
 import com.fa.training.medreminder.dto.role.RoleDto;
 import com.fa.training.medreminder.entity.Role;
@@ -20,15 +21,16 @@ public class RoleServiceImpl implements IRoleService {
     private final RoleMapper roleMapper;
 
     @Override
-    public List<RoleDto> findAll() {
-        return roleDal.findAll().stream().map(roleMapper::toDto).toList();
+    public ApiResponse<List<RoleDto>> findAll() {
+        List<RoleDto> roles = roleDal.findAll().stream().map(roleMapper::toDto).toList();
+        return ApiResponse.success(roles);
     }
 
     @Override
-    public RoleDto findById(Long id) {
+    public ApiResponse<RoleDto> findById(Long id) {
         Role role = roleDal.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Role not found with id: " + id));
-        return roleMapper.toDto(role);
+        return ApiResponse.success(roleMapper.toDto(role));
     }
 
     @Override

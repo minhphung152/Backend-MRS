@@ -65,4 +65,10 @@ public class DoctorServiceImpl implements IDoctorService {
         doctor.setDepartment(doctorDto.getDepartment());
         return ApiResponse.success("Doctor updated successfully", doctorMapper.toDto(doctorDal.saveDoctor(doctor)));
     }
+
+    @Override
+    public ApiResponse<DoctorResponseDto> findByAccountId(Long accountId) {
+        Doctor doctor = doctorDal.getDoctorByAccountId(accountId);
+        return ApiResponse.success(doctorMapper.toDto(doctor));
+    }
 }
