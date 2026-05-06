@@ -36,6 +36,11 @@ public class DoctorController {
         return doctorService.findById(id);
     }
 
+    @GetMapping("/account/{id}")
+    public ApiResponse<DoctorResponseDto> getByAccountId(@PathVariable Long id) {
+        return doctorService.findByAccountId(id);
+    }
+
     @PostMapping
     public ApiResponse<DoctorResponseDto> create(@RequestBody DoctorRequestDto doctorDto) {
         return doctorService.create(doctorDto);

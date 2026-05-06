@@ -18,4 +18,6 @@ public interface IPatientService {
     ApiResponse<PatientResponseDto> update(Long id, PatientRequestDto doctorDto);
 
     boolean assignDoctorToPatient(Long doctorId, Long patientId);
+
+    ApiResponse<PatientResponseDto> findByAccountId(Long accountId);
 }

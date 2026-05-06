@@ -10,9 +10,13 @@ public interface IDoctorDal {
 
     Optional<Doctor> getDoctorById(Long id);
 
+//    Optional<Doctor> getDoctorByAccountId(Long accountId);
+
     List<Doctor> getDoctorsByDepartment(String department);
-    
+
     boolean existsByAccountId(Long accountId);
 
     Doctor saveDoctor(Doctor doctor);
+
+    Doctor getDoctorByAccountId(Long accountId);
 }

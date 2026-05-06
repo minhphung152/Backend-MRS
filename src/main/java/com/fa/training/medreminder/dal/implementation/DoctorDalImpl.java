@@ -24,6 +24,11 @@ public class DoctorDalImpl implements IDoctorDal {
         return doctorRepository.findById(id);
     }
 
+//    @Override
+//    public Optional<Doctor> getDoctorByAccountId(Long accountId) {
+//        return doctorRepository.findByAccountId(accountId);
+//    }
+
     @Override
     public List<Doctor> getDoctorsByDepartment(String department) {
         return doctorRepository.findByDepartmentContaining(department);
@@ -37,5 +42,10 @@ public class DoctorDalImpl implements IDoctorDal {
     @Override
     public boolean existsByAccountId(Long accountId) {
         return doctorRepository.existsByAccountId(accountId);
+    }
+
+    @Override
+    public Doctor getDoctorByAccountId(Long accountId) {
+        return doctorRepository.findByAccountId(accountId);
     }
 }

@@ -5,6 +5,9 @@ import com.fa.training.medreminder.entity.Account;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 public interface IAccountDal {
 
     Optional<Account> findById(Long id);
@@ -12,6 +15,8 @@ public interface IAccountDal {
     List<Account> findAll();
 
     Account save(Account account);
+
+    Page<Account> search(String keyword, Long roleId, Pageable pageable);
 
     Optional<Account> findByUsername(String username);
 

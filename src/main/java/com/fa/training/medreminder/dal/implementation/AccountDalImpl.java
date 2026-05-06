@@ -4,6 +4,9 @@ import com.fa.training.medreminder.dal.contract.IAccountDal;
 import com.fa.training.medreminder.entity.Account;
 import com.fa.training.medreminder.repository.contract.IAccountRepository;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -63,5 +66,10 @@ public class AccountDalImpl implements IAccountDal {
     @Override
     public boolean existsByEmailAndIdNot(String email, Long id) {
         return accountRepository.existsByEmailAndIdNot(email, id);
+    }
+
+    @Override
+    public Page<Account> search(String keyword, Long roleId, Pageable pageable) {
+        return accountRepository.search(keyword, roleId, pageable);
     }
 }

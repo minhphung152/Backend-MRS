@@ -44,4 +44,9 @@ public class PatientDalImpl implements IPatientDal {
     public boolean assignDoctorToPatient(Doctor doctor, Long patientId) {
         return patientRepository.assignDoctorToPatient(doctor, patientId) == 1;
     }
+
+    @Override
+    public Patient getPatientByAccountId(Long accountId) {
+        return patientRepository.findByAccountId(accountId);
+    }
 }
