@@ -1,5 +1,6 @@
 package com.fa.training.medreminder.dto.prescriptiondetail;
 
+import com.fa.training.medreminder.entity.enums.FrequencyType;
 import lombok.Builder;
 import lombok.Data;
 
@@ -13,7 +14,7 @@ public class PrescriptionDetailResponseDto {
     private Long prescriptionId;
     private Long medicineId;
     private String dosage;
-    private String frequencyType;
+    private FrequencyType frequencyType;
     private String frequencyValues;
     private LocalDate startDate;
     private LocalDate endDate;

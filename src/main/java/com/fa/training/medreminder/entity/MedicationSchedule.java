@@ -1,14 +1,15 @@
 package com.fa.training.medreminder.entity;
 
+import com.fa.training.medreminder.entity.enums.MealContext;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.List;
 
 @Entity
 @Table(name = "medication_schedule")
@@ -26,13 +27,23 @@ public class MedicationSchedule {
     @JoinColumn(name = "prescription_detail_id", nullable = false)
     private PrescriptionDetail prescriptionDetail;
 
-    @Column(name = "take_time", nullable = false)
+    @Column(nullable = false)
     private LocalTime takeTime;
 
-    @Column(name = "meal_context", length = 20, nullable = false)
-    private String mealContext;
+    @Column(length = 20, nullable = false)
+    private MealContext mealContext;
 
-    @CreationTimestamp
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(nullable = false)
     private LocalDateTime createdAt;
+
+    @OneToMany(mappedBy = "medicationSchedule", cascade = CascadeType.ALL)
+    private List<MedicationCalendar> medicationCalendarList;
+
+    @OneToMany(mappedBy = "medicationSchedule", cascade = CascadeType.ALL)
+    private List<Notification> notifications;
+
+    @PrePersist
+    protected void onCreate() {
+        this.createdAt = LocalDateTime.now();
+    }
 }

@@ -1,5 +1,6 @@
 package com.fa.training.medreminder.dto.medicationschedule;
 
+import com.fa.training.medreminder.entity.enums.MealContext;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -17,5 +18,5 @@ public class MedicationScheduleRequestDto {
     private LocalTime takeTime;
 
     @NotBlank
-    private String mealContext;
+    private MealContext mealContext;
 }
