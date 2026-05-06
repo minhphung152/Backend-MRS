@@ -38,6 +38,8 @@ public class MedicationCalendar {
     @Column(columnDefinition = "TEXT")
     private String patientNote;
 
+    private boolean isReminderSent = false;
+
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
