@@ -1,5 +1,6 @@
 package com.fa.training.medreminder.dto.prescription;
 
+import com.fa.training.medreminder.entity.enums.PrescriptionStatus;
 import lombok.Builder;
 import lombok.Data;
 
@@ -14,7 +15,7 @@ public class PrescriptionResponseDto {
     private Long doctorId;
     private Long patientId;
     private String diagnosis;
-    private String status;
+    private PrescriptionStatus status;
     private LocalDate issueDate;
     private String note;
     private LocalDateTime createdAt;

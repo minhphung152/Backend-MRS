@@ -1,12 +1,11 @@
 package com.fa.training.medreminder.entity;
 
+import com.fa.training.medreminder.entity.enums.PrescriptionStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -24,7 +23,7 @@ public class Prescription {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "name", length = 200, nullable = false)
+    @Column(length = 200, nullable = false)
     private String name;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -38,23 +37,34 @@ public class Prescription {
     @Column(name = "diagnosis", columnDefinition = "TEXT")
     private String diagnosis;
 
-    @Column(name = "status", length = 20, nullable = false)
-    private String status;
+    @Column(nullable = false, length = 20)
+    @Enumerated(EnumType.STRING)
+    private PrescriptionStatus status;
 
-    @Column(name = "issue_date", nullable = false)
+    @Column(nullable = false)
     private LocalDate issueDate;
 
-    @Column(name = "note", columnDefinition = "TEXT")
+    @Column(columnDefinition = "TEXT")
     private String note;
 
-    @CreationTimestamp
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(nullable = false)
     private LocalDateTime createdAt;
 
-    @UpdateTimestamp
-    @Column(name = "updated_at", nullable = false)
+    @Column(nullable = false)
     private LocalDateTime updatedAt;
 
     @OneToMany(mappedBy = "prescription", cascade = CascadeType.ALL)
-    private List<PrescriptionDetail> prescriptionDetails;
+    private List<PrescriptionDetail> prescriptionDetailList;
+
+    @PrePersist
+    protected void onCreate() {
+        LocalDateTime now = LocalDateTime.now();
+        this.createdAt = now;
+        this.updatedAt = now;
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedAt = LocalDateTime.now();
+    }
 }

@@ -6,6 +6,8 @@ import lombok.NoArgsConstructor;
 import jakarta.persistence.*;
 import lombok.Builder;
 
+import java.util.List;
+
 @Entity
 @Table(name = "patient")
 @Data
@@ -37,4 +39,7 @@ public class Patient {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "assigned_doctor_id")
     private Doctor assignedDoctor;
+
+    @OneToMany(mappedBy = "patient", cascade = CascadeType.ALL)
+    private List<Prescription> prescriptions;
 }

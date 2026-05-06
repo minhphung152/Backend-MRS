@@ -7,6 +7,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Entity
 @Table(name = "medicine", indexes = {
         @Index(name = "idx_medicine_name", columnList = "name") // đặt index cho cột name
@@ -38,6 +40,9 @@ public class Medicine {
 
     @Column(name = "pack", columnDefinition = "TEXT")
     private String pack;
+
+    @OneToMany(mappedBy = "medicine", cascade = CascadeType.ALL)
+    private List<PrescriptionDetail> prescriptionDetailList;
 
     @Builder.Default
     @Column(name = "is_active")
