@@ -1,5 +1,7 @@
 package com.fa.training.medreminder.service.implementation;
 
+import com.fa.training.medreminder.common.ApiResponse;
+import com.fa.training.medreminder.dto.notification.NotificationResponseDto;
 import com.fa.training.medreminder.entity.Notification;
 import com.fa.training.medreminder.mapper.NotificationMapper;
 import com.fa.training.medreminder.repository.contract.INotificationRepository;
@@ -7,6 +9,7 @@ import com.fa.training.medreminder.service.contract.INotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,7 +25,7 @@ public class NotificationServiceImpl implements INotificationService {
 
     @Override
     @Transactional
-    public void createNotificationLog(Notification notification) {
+    public ApiResponse<String> createNotificationLog(Notification notification) {
 
         Notification newNotification = new Notification();
         newNotification.setMedicationSchedule(notification.getMedicationSchedule());
@@ -33,21 +36,30 @@ public class NotificationServiceImpl implements INotificationService {
         newNotification.setRead(false);
 
         notificationRepository.save(newNotification);
+
+        return ApiResponse.success("Notification generated");
     }
 
     @Override
-    public Page<Notification> getUserNotifications(Long accountId, int page, int size) {
-        return notificationRepository.findByAccountIdOrderBySentAtDesc(accountId, PageRequest.of(page, size));
+    public ApiResponse<Page<NotificationResponseDto>> getUserNotifications(Long accountId, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+
+        Page<Notification> notifications = notificationRepository.findByAccountIdOrderBySentAtDesc(accountId, pageable);
+
+        Page<NotificationResponseDto> dtoPage = notifications.map(mapper::toDto);
+
+        return ApiResponse.success(dtoPage);
     }
 
     @Override
-    public long getUnreadCount(Long accountId) {
-        return notificationRepository.countByAccountIdAndIsReadFalse(accountId);
+    public ApiResponse<Long> getUnreadCount(Long accountId) {
+        Long count = notificationRepository.countByAccountIdAndIsReadFalse(accountId);
+        return ApiResponse.success(count);
     }
 
     @Override
     @Transactional
-    public void markAsRead(Long notificationId, Long accountId) {
+    public ApiResponse<String> markAsRead(Long notificationId, Long accountId) {
         notificationRepository.findById(notificationId).ifPresent(notification -> {
             if (notification.getAccount().getId().equals(accountId) && !notification.isRead()) {
                 notification.setRead(true);
@@ -55,11 +67,12 @@ public class NotificationServiceImpl implements INotificationService {
                 notificationRepository.save(notification);
             }
         });
+        return ApiResponse.success("Notification marked as read");
     }
 
     @Override
     @Transactional
-    public void markAllAsRead(Long accountId) {
+    public ApiResponse<String> markAllAsRead(Long accountId) {
         List<Notification> unreadList = notificationRepository.findByAccountIdAndIsReadFalse(accountId);
         LocalDateTime now = LocalDateTime.now();
 
@@ -69,5 +82,7 @@ public class NotificationServiceImpl implements INotificationService {
         });
 
         notificationRepository.saveAll(unreadList);
+
+        return ApiResponse.success("All notifications marked as read");
     }
 }
