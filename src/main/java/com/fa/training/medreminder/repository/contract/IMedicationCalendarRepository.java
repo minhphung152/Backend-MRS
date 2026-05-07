@@ -23,7 +23,6 @@ public interface IMedicationCalendarRepository extends JpaRepository<MedicationC
         JOIN FETCH p.patient pat
         WHERE mc.scheduledDate = :today
         AND mc.status = 'NOT_YET'
-        AND mc.isReminderSent = false
         AND ms.takeTime BETWEEN :now AND :timeWindow
     """)
     List<MedicationCalendar> findMedicationsDueForReminder(

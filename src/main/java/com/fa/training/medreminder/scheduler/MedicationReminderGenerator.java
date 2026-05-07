@@ -5,6 +5,7 @@ import com.fa.training.medreminder.entity.MedicationCalendar;
 import com.fa.training.medreminder.entity.MedicationSchedule;
 import com.fa.training.medreminder.entity.Notification;
 import com.fa.training.medreminder.entity.enums.MealContext;
+import com.fa.training.medreminder.entity.enums.MedicationStatus;
 import com.fa.training.medreminder.entity.enums.NotificationType;
 import com.fa.training.medreminder.repository.contract.IMedicationCalendarRepository;
 import com.fa.training.medreminder.service.contract.INotificationService;
@@ -70,7 +71,6 @@ public class MedicationReminderGenerator {
                     null
             ));
 
-            calendar.setReminderSent(true);
             medicationCalendarRepository.save(calendar);
         }
     }
