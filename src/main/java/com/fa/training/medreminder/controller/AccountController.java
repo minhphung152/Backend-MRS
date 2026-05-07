@@ -36,7 +36,6 @@ public class AccountController {
         return accountService.findAll();
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/{id}")
     public ApiResponse<AccountResponseDto> getById(@PathVariable Long id) {
         return accountService.findById(id);
