@@ -30,4 +30,26 @@ public interface IMedicationCalendarRepository extends JpaRepository<MedicationC
             @Param("now") LocalTime now,
             @Param("timeWindow") LocalTime timeWindow
     );
+
+    // Finds overdue medications, with status NOT_YET and expired time.
+    // We should account for pills missed today, as well as pills
+    // missed yesterday (in case the server was turned off overnight).
+    // Use a Grace Period: give the patients 60 minutes to click "TAKEN"
+    @Query("""
+        SELECT mc FROM MedicationCalendar mc
+        JOIN FETCH mc.medicationSchedule ms
+        JOIN FETCH ms.prescriptionDetail pd
+        JOIN FETCH pd.medicine med
+        JOIN FETCH pd.prescription p
+        JOIN FETCH p.patient pat
+        WHERE mc.status IN ('NOT_YET', 'REMINDED')
+        AND (
+        mc.scheduledDate < :today
+        OR (mc.scheduledDate = :today AND ms.takeTime < :graceLimit)
+        )
+    """)
+    List<MedicationCalendar> findOverdueMedications(
+            @Param("today") LocalDate today,
+            @Param("graceLimit") LocalTime graceLimit
+    );
 }

@@ -48,6 +48,7 @@ public class DataSeeder implements CommandLineRunner {
         prescriptionRepository.deleteAll();
 
         seedPrescriptionsAndSchedules();
+        seedMissedMedications();
     }
 
     private void seedRoles() {
@@ -351,5 +352,94 @@ public class DataSeeder implements CommandLineRunner {
         calendarRepository.saveAll(List.of(calendar1, upcomingCalendar1, upcomingCalendar2));
 
         log.info("Seeded prescriptions, schedules, and calendar successfully");
+    }
+
+    private void seedMissedMedications() {
+        // Fetch existing data to attach to
+        Doctor doctorAn = doctorRepository.findAll().get(0);
+        Patient patientAnh = patientRepository.findAll().get(0);
+        Medicine auropodox = medicineRepository
+                .findByNameContainingIgnoreCase("auropodox", PageRequest.of(0, 10)).getContent().get(0);
+
+        LocalDate today = LocalDate.now();
+        LocalDate yesterday = today.minusDays(1);
+        LocalTime twoHoursAgo = LocalTime.now().minusHours(2);
+
+        // SCENARIO 1: Missed Yesterday
+        Prescription prescription1 = Prescription.builder()
+                .name("Yesterday's Missed Meds")
+                .doctor(doctorAn)
+                .patient(patientAnh)
+                .diagnosis("Testing Yesterday's Missed Logic")
+                .status(PrescriptionStatus.ACTIVE)
+                .issueDate(yesterday)
+                .build();
+        prescriptionRepository.save(prescription1);
+
+        PrescriptionDetail detail1 = PrescriptionDetail.builder()
+                .prescription(prescription1)
+                .medicine(auropodox)
+                .dosage("1 tablet")
+                .frequencyType(FrequencyType.DAILY)
+                .frequencyValues("{\"days\": [\"MON\", \"TUE\", \"WED\", \"THU\", \"FRI\", \"SAT\", \"SUN\"]}")
+                .startDate(yesterday)
+                .endDate(today.plusDays(5))
+                .build();
+        prescriptionDetailRepository.save(detail1);
+
+        MedicationSchedule schedule1 = MedicationSchedule.builder()
+                .prescriptionDetail(detail1)
+                .takeTime(LocalTime.of(10, 0)) // Time doesn't matter, date is yesterday
+                .mealContext(MealContext.AFTER_EATING)
+                .build();
+        medicationScheduleRepository.save(schedule1);
+
+        MedicationCalendar calendar1 = MedicationCalendar.builder()
+                .medicationSchedule(schedule1)
+                .scheduledDate(yesterday) // Set to YESTERDAY
+                .status(MedicationStatus.NOT_YET)
+                .updatedAt(LocalDateTime.now())
+                .build();
+        calendarRepository.save(calendar1);
+
+
+        // SCENARIO 2: Missed Today (Past Grace Period)
+        Prescription prescription2 = Prescription.builder()
+                .name("Today's Missed Meds")
+                .doctor(doctorAn)
+                .patient(patientAnh)
+                .diagnosis("Testing Grace Period Logic")
+                .status(PrescriptionStatus.ACTIVE)
+                .issueDate(today)
+                .build();
+        prescriptionRepository.save(prescription2);
+
+        PrescriptionDetail detail2 = PrescriptionDetail.builder()
+                .prescription(prescription2)
+                .medicine(auropodox)
+                .dosage("2 tablets")
+                .frequencyType(FrequencyType.DAILY)
+                .frequencyValues("{\"days\": [\"MON\", \"TUE\", \"WED\", \"THU\", \"FRI\", \"SAT\", \"SUN\"]}")
+                .startDate(today)
+                .endDate(today.plusDays(5))
+                .build();
+        prescriptionDetailRepository.save(detail2);
+
+        MedicationSchedule schedule2 = MedicationSchedule.builder()
+                .prescriptionDetail(detail2)
+                .takeTime(twoHoursAgo) // Set to 2 HOURS AGO
+                .mealContext(MealContext.BEFORE_EATING)
+                .build();
+        medicationScheduleRepository.save(schedule2);
+
+        MedicationCalendar calendar2 = MedicationCalendar.builder()
+                .medicationSchedule(schedule2)
+                .scheduledDate(today) // Set to TODAY
+                .status(MedicationStatus.NOT_YET)
+                .updatedAt(LocalDateTime.now())
+                .build();
+        calendarRepository.save(calendar2);
+
+        log.info("Seeded 2 expired medications successfully");
     }
 }
