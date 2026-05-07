@@ -35,7 +35,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -154,6 +153,18 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
         List<Prescription> result = prescriptionDal.findByDoctorId(doctorId);
 
         List<PrescriptionResponseDto> responseList = result.stream()
+                .map(prescriptionMapper::toDto)
+                .toList();
+
+        return ApiResponse.success("Prescriptions retrieved successfully", responseList);
+    }
+
+    @Override
+    public ApiResponse<List<PrescriptionResponseDto>> findByPatientId(Long patientId) {
+        patientDal.getPatientById(patientId)
+                .orElseThrow(() -> new ResourceNotFoundException("Patient not found with id: " + patientId));
+
+        List<PrescriptionResponseDto> responseList = prescriptionDal.findByPatientId(patientId).stream()
                 .map(prescriptionMapper::toDto)
                 .toList();
 

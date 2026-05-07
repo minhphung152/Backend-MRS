@@ -1,19 +1,21 @@
 package com.fa.training.medreminder.config;
 
-import com.fa.training.medreminder.entity.Account;
-import com.fa.training.medreminder.entity.Doctor;
-import com.fa.training.medreminder.entity.Patient;
-import com.fa.training.medreminder.entity.Role;
-import com.fa.training.medreminder.repository.contract.IAccountRepository;
-import com.fa.training.medreminder.repository.contract.IDoctorRepository;
-import com.fa.training.medreminder.repository.contract.IPatientRepository;
-import com.fa.training.medreminder.repository.contract.IRoleRepository;
+import com.fa.training.medreminder.entity.*;
+import com.fa.training.medreminder.entity.enums.FrequencyType;
+import com.fa.training.medreminder.entity.enums.MealContext;
+import com.fa.training.medreminder.entity.enums.MedicationStatus;
+import com.fa.training.medreminder.entity.enums.PrescriptionStatus;
+import com.fa.training.medreminder.repository.contract.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 
 @Component
@@ -25,6 +27,11 @@ public class DataSeeder implements CommandLineRunner {
     private final IAccountRepository accountRepository;
     private final IDoctorRepository doctorRepository;
     private final IPatientRepository patientRepository;
+    private final IPrescriptionRepository prescriptionRepository;
+    private final IMedicineRepository medicineRepository;
+    private final IPrescriptionDetailRepository prescriptionDetailRepository;
+    private final IMedicationScheduleRepository medicationScheduleRepository;
+    private final IMedicationCalendarRepository calendarRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Override
@@ -33,6 +40,14 @@ public class DataSeeder implements CommandLineRunner {
         seedAdminAccount();
         seedDoctorAccounts();
         seedPatientAccounts();
+
+        log.info("Wiping old schedules and calendars...");
+        calendarRepository.deleteAll();
+        medicationScheduleRepository.deleteAll();
+        prescriptionDetailRepository.deleteAll();
+        prescriptionRepository.deleteAll();
+
+        seedPrescriptionsAndSchedules();
     }
 
     private void seedRoles() {
@@ -221,5 +236,120 @@ public class DataSeeder implements CommandLineRunner {
             
             log.info("Seeded patient account successfully!");
         }
+    }
+
+    private void seedPrescriptionsAndSchedules() {
+        // Fetch existing entities
+        Doctor doc1 = doctorRepository.findAll().get(0);
+        Patient pat1 = patientRepository.findAll().get(0);
+        Medicine nebulomax = medicineRepository
+                .findByNameContainingIgnoreCase("nebulomax", PageRequest.of(0, 10)).getContent().get(0);
+
+        Doctor doc2 = doctorRepository.findAll().get(1);
+        Patient pat2 = patientRepository.findAll().get(1);
+        Medicine azamun = medicineRepository
+                .findByNameContainingIgnoreCase("azamun", PageRequest.of(0, 10)).getContent().get(0);
+
+        LocalDate today = LocalDate.now();
+        LocalTime testingTime = LocalTime.now().plusMinutes(2); // Triggers 2 minutes after app starts
+
+        // Create prescription
+        Prescription prescription1 = Prescription.builder()
+                .name("Post-Checkup Medication")
+                .doctor(doc1)
+                .patient(pat1)
+                .diagnosis("Mild seasonal flu and slight fever")
+                .status(PrescriptionStatus.ACTIVE)
+                .issueDate(today)
+                .note("Drink plenty of water")
+                .build();
+
+        Prescription prescription2 = Prescription.builder()
+                .name("Bacterial Infection Treatment")
+                .doctor(doc2)
+                .patient(pat2)
+                .diagnosis("Strep throat")
+                .status(PrescriptionStatus.ACTIVE)
+                .issueDate(today)
+                .note("Must complete the full course of antibiotics.")
+                .build();
+        prescriptionRepository.save(prescription1);
+        prescriptionRepository.save(prescription2);
+
+        // Create prescription detail
+
+        PrescriptionDetail detail1 = PrescriptionDetail.builder()
+                .prescription(prescription1)
+                .medicine(nebulomax)
+                .dosage("1 tablet")
+                .frequencyType(FrequencyType.DAILY)
+                .frequencyValues("{\"days\": [\"MON\", \"TUE\", \"WED\", \"THU\", \"FRI\", \"SAT\", \"SUN\"]}")
+                .startDate(today)
+                .endDate(today.plusDays(5))
+                .note("Take after meals to avoid stomach upset")
+                .build();
+
+        PrescriptionDetail detail2 = PrescriptionDetail.builder()
+                .prescription(prescription2)
+                .medicine(azamun)
+                .dosage("1 capsule")
+                .frequencyType(FrequencyType.DAILY)
+                .frequencyValues("{\"days\": [\"MON\", \"TUE\", \"WED\", \"THU\", \"FRI\", \"SAT\", \"SUN\"]}")
+                .startDate(today)
+                .endDate(today.plusDays(7))
+                .note("Take with a full glass of water")
+                .build();
+
+        prescriptionDetailRepository.save(detail1);
+        prescriptionDetailRepository.save(detail2);
+
+        // Create schedules (Time of Day)
+        // Morning Dose
+        MedicationSchedule schedule1 = MedicationSchedule.builder()
+                .prescriptionDetail(detail1)
+                .takeTime(LocalTime.of(8, 0)) // 8:00 AM
+                .mealContext(MealContext.AFTER_EATING)
+                .build();
+
+        // Upcoming dose
+        MedicationSchedule upcomingSchedule1 = MedicationSchedule.builder()
+                .prescriptionDetail(detail1)
+                .takeTime(testingTime)
+                .mealContext(MealContext.AFTER_EATING)
+                .build();
+
+        MedicationSchedule upcomingSchedule2 = MedicationSchedule.builder()
+                .prescriptionDetail(detail2)
+                .takeTime(testingTime)
+                .mealContext(MealContext.BEFORE_EATING)
+                .build();
+        medicationScheduleRepository.saveAll(List.of(schedule1, upcomingSchedule1, upcomingSchedule2));
+
+        // Create calendar entries for Today
+        // Simulate the patient already took the morning pill
+        MedicationCalendar calendar1 = MedicationCalendar.builder()
+                .medicationSchedule(schedule1)
+                .scheduledDate(today)
+                .status(MedicationStatus.TAKEN)
+                .updatedAt(LocalDateTime.now())
+                .build();
+
+        MedicationCalendar upcomingCalendar1 = MedicationCalendar.builder()
+                .medicationSchedule(upcomingSchedule1)
+                .scheduledDate(today)
+                .status(MedicationStatus.NOT_YET)
+                .updatedAt(LocalDateTime.now())
+                .build();
+
+        MedicationCalendar upcomingCalendar2 = MedicationCalendar.builder()
+                .medicationSchedule(upcomingSchedule2)
+                .scheduledDate(today)
+                .status(MedicationStatus.NOT_YET)
+                .updatedAt(LocalDateTime.now())
+                .build();
+
+        calendarRepository.saveAll(List.of(calendar1, upcomingCalendar1, upcomingCalendar2));
+
+        log.info("Seeded prescriptions, schedules, and calendar successfully");
     }
 }
