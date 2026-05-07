@@ -71,6 +71,7 @@ public class MedicationReminderGenerator {
                     null
             ));
 
+            calendar.setStatus(MedicationStatus.REMINDED);
             medicationCalendarRepository.save(calendar);
         }
     }
