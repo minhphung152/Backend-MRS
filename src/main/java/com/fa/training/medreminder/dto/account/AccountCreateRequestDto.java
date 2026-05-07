@@ -8,18 +8,18 @@ import lombok.Data;
 
 @Data
 public class AccountCreateRequestDto {
-    @NotBlank
+    @NotBlank(message = "Vui lòng điền vào trường này.")
     private String username;
-    @NotBlank
+    @NotBlank(message = "Vui lòng điền vào trường này.")
     private String password;
-    @Email
-    @NotBlank
+    @Email(message = "Sai định dạng email.")
+    @NotBlank(message = "Vui lòng điền vào trường này.")
     private String email;
     
-    @Pattern(regexp = "^(\\d{10,11})?$")
+    @Pattern(regexp = "^(0\\d{9,10})?$", message = "Số điện thoại sai định dạng!")
     private String phoneNumber;
     
-    @Pattern(regexp = "^(\\d{9}|\\d{12})?$")
+    @Pattern(regexp = "^(\\d{9}|\\d{12})?$", message = "Nhập 9 chữ số cho CMT hoặc 12 chữ số cho CCCD!")
     private String identityNumber;
     private LocalDate dob;
     private Long roleId;
