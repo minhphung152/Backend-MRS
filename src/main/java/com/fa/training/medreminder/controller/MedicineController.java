@@ -1,10 +1,8 @@
 package com.fa.training.medreminder.controller;
 
 
-import com.fa.training.medreminder.common.ApiResponse;
 import com.fa.training.medreminder.common.PagedResponse;
 import com.fa.training.medreminder.dto.medicine.MedicineResponse;
-import com.fa.training.medreminder.dto.medicine.SyncResult;
 import com.fa.training.medreminder.service.contract.IMedicineService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -28,13 +26,6 @@ public class MedicineController {
     public List<MedicineResponse> getAllMedicineFromApi() throws Exception {
         return medicineService.getAllMedicinesFromApi();
     }
-
-    @GetMapping("/syncMedicinesFromApi")
-    public ApiResponse<SyncResult> syncMedicinesFromApi() throws Exception {
-        return ApiResponse.success(
-                "Sync medicines successfully",
-                medicineService.syncMedicinesFromApi()
-        );    }
 
 
 
