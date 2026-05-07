@@ -55,4 +55,11 @@ public class PrescriptionController {
             @PathVariable Long doctorId) {
         return prescriptionService.findByDoctorid(doctorId);
     }
+
+    @GetMapping("/patient/{patientId}")
+    @Operation(summary = "Get all prescriptions of a patient")
+    public ApiResponse<List<PrescriptionResponseDto>> findAllByPatientId(
+            @PathVariable Long patientId) {
+        return prescriptionService.findByPatientId(patientId);
+    }
 }
