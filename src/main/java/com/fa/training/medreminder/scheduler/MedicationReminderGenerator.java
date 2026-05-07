@@ -75,4 +75,55 @@ public class MedicationReminderGenerator {
             medicationCalendarRepository.save(calendar);
         }
     }
+
+    // Runs every 15 minutes
+    @Scheduled(cron = "0 0/15 * * * *")
+    public void markMissedMedications() {
+        LocalDate today = LocalDate.now();
+        LocalTime now = LocalTime.now();
+
+        // Define a 60-minute grace period
+        LocalTime graceLimit = now.minusMinutes(60);
+
+        log.info("Checking for missed medications before {}", graceLimit);
+
+        List<MedicationCalendar> overdueMeds = medicationCalendarRepository.findOverdueMedications(today, graceLimit);
+
+        if (overdueMeds.isEmpty()) {
+            return;
+        }
+
+        for (MedicationCalendar calendar : overdueMeds) {
+            // Update the status to MISSING
+            calendar.setStatus(MedicationStatus.MISSING);
+
+            // Generate notification for MISSING medication
+            Account receiver = calendar.getMedicationSchedule()
+                    .getPrescriptionDetail().getPrescription().getPatient().getAccount();
+
+            String medicineName = calendar.getMedicationSchedule()
+                    .getPrescriptionDetail().getMedicine().getName();
+
+            String title = "Missing Medication: " + medicineName;
+            String description = "You missed your scheduled dose. Please consult your doctor if you miss multiple doses.";
+
+            MedicationSchedule medicationSchedule = calendar.getMedicationSchedule();
+
+            notificationService.createNotificationLog(new Notification(
+                    null,
+                    medicationSchedule,
+                    receiver,
+                    NotificationType.REMINDER,
+                    title,
+                    description,
+                    false,
+                    null,
+                    null
+            ));
+        }
+
+        medicationCalendarRepository.saveAll(overdueMeds);
+
+        log.info("Successfully marked {} overdue medications as MISSING", overdueMeds.size());
+    }
 }
