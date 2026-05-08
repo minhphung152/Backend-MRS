@@ -46,5 +46,5 @@ public class Medicine {
 
     @Builder.Default
     @Column(name = "is_active")
-    private boolean isActive = true;
+    private boolean active = true;
 }

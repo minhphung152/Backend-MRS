@@ -1,14 +1,15 @@
 package com.fa.training.medreminder.mapper;
 
 import com.fa.training.medreminder.dto.medicine.BasicMedicineInfo;
-import com.fa.training.medreminder.dto.medicine.MedicineResponse;
+import com.fa.training.medreminder.dto.medicine.MedicineApiResponse;
 import com.fa.training.medreminder.entity.Medicine;
+import org.springframework.stereotype.Component;
 
-import java.util.Objects;
 
+@Component
 public class MedicineMapper {
 
-    public static Medicine toEntity(MedicineResponse response) {
+    public static Medicine toEntity(MedicineApiResponse response) {
         BasicMedicineInfo info  = response.getBasicMedicineInfo();
 
         return Medicine.builder()
@@ -21,7 +22,7 @@ public class MedicineMapper {
                 .build();
     }
 
-    public static MedicineResponse toDTO(Medicine entity) {
+    public static MedicineApiResponse toDTO(Medicine entity) {
         if (entity == null) return null;
 
         BasicMedicineInfo info = BasicMedicineInfo.builder()
@@ -31,7 +32,7 @@ public class MedicineMapper {
                 .pack(entity.getPack())
                 .build();
 
-        return MedicineResponse.builder()
+        return MedicineApiResponse.builder()
                 .davId(entity.getDavId())
                 .name(entity.getName())
                 .basicMedicineInfo(info)
@@ -39,43 +40,5 @@ public class MedicineMapper {
                 .build();
     }
 
-    public static boolean updateEntity(Medicine medicine, MedicineResponse response) {
-        boolean changed = false;
-
-        BasicMedicineInfo info = response.getBasicMedicineInfo();
-
-        String newName = response.getName();
-        String newActiveIngredient = info != null ? info.getActiveIngredient() : null;
-        String newStrength = info != null ? info.getStrength() : null;
-        String newDosageForm = info != null ? info.getDosageForm() : null;
-        String newPackaging = info != null ? info.getPack() : null;
-
-        if (!Objects.equals(medicine.getName(), newName)) {
-            medicine.setName(newName);
-            changed = true;
-        }
-
-        if (!Objects.equals(medicine.getActiveIngredient(), newActiveIngredient)) {
-            medicine.setActiveIngredient(newActiveIngredient);
-            changed = true;
-        }
-
-        if (!Objects.equals(medicine.getStrength(), newStrength)) {
-            medicine.setStrength(newStrength);
-            changed = true;
-        }
-
-        if (!Objects.equals(medicine.getDosageForm(), newDosageForm)) {
-            medicine.setDosageForm(newDosageForm);
-            changed = true;
-        }
-
-        if (!Objects.equals(medicine.getPack(), newPackaging)) {
-            medicine.setPack(newPackaging);
-            changed = true;
-        }
-
-        return changed;
-    }
 
 }

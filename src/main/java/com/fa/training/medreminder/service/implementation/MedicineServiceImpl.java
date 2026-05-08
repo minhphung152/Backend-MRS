@@ -1,15 +1,18 @@
 package com.fa.training.medreminder.service.implementation;
 
+import com.fa.training.medreminder.common.ApiResponse;
 import com.fa.training.medreminder.common.PagedResponse;
-import com.fa.training.medreminder.dto.medicine.ApiResponse;
-import com.fa.training.medreminder.dto.medicine.MedicineResponse;
+import com.fa.training.medreminder.dto.medicine.ApiResponseMedicine;
+import com.fa.training.medreminder.dto.medicine.MedicineApiResponse;
 import com.fa.training.medreminder.entity.Medicine;
 import com.fa.training.medreminder.mapper.MedicineMapper;
 import com.fa.training.medreminder.repository.contract.IMedicineRepository;
 import com.fa.training.medreminder.service.contract.IMedicineService;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -21,6 +24,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -37,62 +41,134 @@ public class MedicineServiceImpl implements IMedicineService {
 
     private final IMedicineRepository medicineRepository;
 
+    @Autowired
+    private MedicineMapper medicineMapper;
+
+    @Transactional
     @Override
-    public List<MedicineResponse> getAllMedicinesFromApi() throws Exception {
-
-        if(medicineRepository.count() > 0) {
-            medicineRepository.deleteAllInBatch();
-        }
-
-        List<MedicineResponse> allMedicines = new ArrayList<>();
+    public ApiResponse<String> getAllMedicinesFromApi() throws Exception {
 
         int skipCount = 0;
         int maxResultCount = 500;
 
-//        while (true) {
-            List<MedicineResponse> page = getMedicinePage(skipCount, maxResultCount);
+        List<MedicineApiResponse> page = getMedicinePage(skipCount, maxResultCount);
 
-//            if (page == null || page.isEmpty()) {
-//                break;
-//            }
+        if (page == null || page.isEmpty()) {
+            return ApiResponse.error("Get all medicines from API public failed");
+        }
 
-            List<Medicine> entities = page.stream()
-                    .map(MedicineMapper::toEntity)
-                    .toList();
+        List<Long> apiDavIds = page.stream()
+                .map(MedicineApiResponse::getDavId)
+                .filter(Objects::nonNull)
+                .toList();
 
-//            allMedicines.addAll(page);
-            medicineRepository.saveAll(entities);
+        List<Medicine> existingMedicines =
+                medicineRepository.findByDavIdIn(apiDavIds);
 
-//            System.out.println("Loaded: " + allMedicines.size());
+        Map<Long, Medicine> existingMap = existingMedicines.stream()
+                .collect(Collectors.toMap(
+                        Medicine::getDavId,
+                        medicine -> medicine
+                ));
 
+        List<Medicine> medicinesToSave = new ArrayList<>();
 
-//            if (page.size() < maxResultCount) {
-//                break;
-//            }
+        for (MedicineApiResponse apiMedicine : page) {
 
-//            skipCount += maxResultCount;
-//        }
+            Medicine apiEntity = MedicineMapper.toEntity(apiMedicine);
 
-        return allMedicines;
+            if (apiEntity.getDavId() == null) {
+                continue;
+            }
+
+            Medicine existingMedicine = existingMap.get(apiEntity.getDavId());
+
+            if (existingMedicine == null) {
+                apiEntity.setActive(true);
+                medicinesToSave.add(apiEntity);
+            } else {
+                existingMedicine.setName(apiEntity.getName());
+                existingMedicine.setActiveIngredient(apiEntity.getActiveIngredient());
+                existingMedicine.setStrength(apiEntity.getStrength());
+                existingMedicine.setDosageForm(apiEntity.getDosageForm());
+                existingMedicine.setPack(apiEntity.getPack());
+                existingMedicine.setActive(true);
+
+                medicinesToSave.add(existingMedicine);
+            }
+        }
+
+        medicineRepository.saveAll(medicinesToSave);
+
+        return ApiResponse.success("Sync medicines success ");
     }
 
     @Override
-    public PagedResponse<MedicineResponse> findByNameContainingIgnoreCase(String keyword, int page, int size) {
+    public ApiResponse<String> setActiveMedicine(Long id) throws Exception {
 
-        Pageable pageable = PageRequest.of(page, size);
-        Page<Medicine> medicinesPage;
-
-        if (keyword == null || keyword.trim().isEmpty()) {
-            medicinesPage = medicineRepository.findAll(pageable);
-        } else {
-            medicinesPage = medicineRepository.findByNameContainingIgnoreCase(keyword, pageable);
+        Optional<Medicine> medicineOptional = medicineRepository.findByDavId(id);
+        if (medicineOptional.isEmpty()) {
+            return ApiResponse.error("Medicine not found");
         }
 
-        List<MedicineResponse> content = medicinesPage.getContent().stream()
+        Medicine medicine = medicineOptional.get();
+
+        medicine.setActive(!medicine.isActive());
+
+        medicineRepository.save(medicine);
+
+        return ApiResponse.success("Set active medicine success: " + medicine.getName());
+    }
+
+    @Override
+    public PagedResponse<MedicineApiResponse> findByNameContainingIgnoreCase(
+            String keyword,
+            Boolean active,
+            int page,
+            int size
+    ) {
+
+        Pageable pageable = PageRequest.of(page, size);
+
+        Page<Medicine> medicinesPage;
+
+        boolean hasKeyword = keyword != null && !keyword.trim().isEmpty();
+
+        if (hasKeyword && active != null) {
+
+            medicinesPage =
+                    medicineRepository.findByNameContainingIgnoreCaseAndIsActive(
+                            keyword,
+                            active,
+                            pageable
+                    );
+
+        } else if (hasKeyword) {
+
+            medicinesPage =
+                    medicineRepository.findByNameContainingIgnoreCase(
+                            keyword,
+                            pageable
+                    );
+
+        } else if (active != null) {
+
+            medicinesPage =
+                    medicineRepository.findByActive(
+                            active,
+                            pageable
+                    );
+
+        } else {
+
+            medicinesPage = medicineRepository.findAll(pageable);
+        }
+
+        List<MedicineApiResponse> content = medicinesPage.getContent().stream()
                 .map(MedicineMapper::toDTO)
                 .toList();
 
-        return PagedResponse.<MedicineResponse>builder()
+        return PagedResponse.<MedicineApiResponse>builder()
                 .content(content)
                 .page(medicinesPage.getNumber())
                 .size(medicinesPage.getSize())
@@ -102,8 +178,34 @@ public class MedicineServiceImpl implements IMedicineService {
                 .build();
     }
 
+    @Override
+    public PagedResponse<MedicineApiResponse> findAll(int page, int size, Boolean active) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Medicine> medicines;
 
-    private List<MedicineResponse> getMedicinePage(
+        if (active == null) {
+            medicines = medicineRepository.findAll(pageable);
+        } else {
+            medicines = medicineRepository.findByActive(active, pageable);
+            System.out.println();
+        }
+
+        List<MedicineApiResponse> content = medicines.getContent().stream()
+                .map(MedicineMapper::toDTO)
+                .toList();
+
+        return PagedResponse.<MedicineApiResponse>builder()
+                .content(content)
+                .page(medicines.getNumber())
+                .size(medicines.getSize())
+                .totalElements(medicines.getTotalElements())
+                .totalPages(medicines.getTotalPages())
+                .last(medicines.isLast())
+                .build();
+    }
+
+
+    private List<MedicineApiResponse> getMedicinePage(
             int skipCount,
             int maxResultCount
     ) throws Exception {
@@ -133,8 +235,8 @@ public class MedicineServiceImpl implements IMedicineService {
             throw new RuntimeException("Call API failed: " + response.body());
         }
 
-        ApiResponse apiResponse =
-                gson.fromJson(response.body(), ApiResponse.class);
+        ApiResponseMedicine apiResponse =
+                gson.fromJson(response.body(), ApiResponseMedicine.class);
 
         if (apiResponse == null
                 || apiResponse.getResult() == null
