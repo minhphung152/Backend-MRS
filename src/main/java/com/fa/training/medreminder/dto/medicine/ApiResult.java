@@ -6,13 +6,13 @@ import java.util.List;
 
 public class ApiResult {
     @SerializedName("items")
-    private List<MedicineResponse> items;
+    private List<MedicineApiResponse> items;
 
-    public void setItems(List<MedicineResponse> items) {
+    public void setItems(List<MedicineApiResponse> items) {
         this.items = items;
     }
 
-    public List<MedicineResponse> getItems() {
+    public List<MedicineApiResponse> getItems() {
         return items;
     }
 }

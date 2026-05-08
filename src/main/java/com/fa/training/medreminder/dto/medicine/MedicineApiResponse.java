@@ -4,7 +4,7 @@ import com.google.gson.annotations.SerializedName;
 import lombok.Builder;
 
 @Builder
-public class MedicineResponse {
+public class MedicineApiResponse {
 
     @SerializedName("tenThuoc")
     private String name;

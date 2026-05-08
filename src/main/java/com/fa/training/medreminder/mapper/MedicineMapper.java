@@ -1,12 +1,15 @@
 package com.fa.training.medreminder.mapper;
 
 import com.fa.training.medreminder.dto.medicine.BasicMedicineInfo;
-import com.fa.training.medreminder.dto.medicine.MedicineResponse;
+import com.fa.training.medreminder.dto.medicine.MedicineApiResponse;
 import com.fa.training.medreminder.entity.Medicine;
+import org.springframework.stereotype.Component;
 
+
+@Component
 public class MedicineMapper {
 
-    public static Medicine toEntity(MedicineResponse response) {
+    public static Medicine toEntity(MedicineApiResponse response) {
         BasicMedicineInfo info  = response.getBasicMedicineInfo();
 
         return Medicine.builder()
@@ -19,7 +22,7 @@ public class MedicineMapper {
                 .build();
     }
 
-    public static MedicineResponse toDTO(Medicine entity) {
+    public static MedicineApiResponse toDTO(Medicine entity) {
         if (entity == null) return null;
 
         BasicMedicineInfo info = BasicMedicineInfo.builder()
@@ -29,12 +32,13 @@ public class MedicineMapper {
                 .pack(entity.getPack())
                 .build();
 
-        return MedicineResponse.builder()
+        return MedicineApiResponse.builder()
                 .davId(entity.getDavId())
                 .name(entity.getName())
                 .basicMedicineInfo(info)
-                 .isActive(entity.isActive()) // Thêm nếu DTO có trường này
+                .isActive(entity.isActive())
                 .build();
     }
+
 
 }
