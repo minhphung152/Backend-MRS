@@ -9,11 +9,11 @@ public interface INotificationService {
 
     ApiResponse<String> createNotificationLog(Notification notification);
 
-    ApiResponse<Page<NotificationResponseDto>> getUserNotifications(Long accountId, int page, int size);
+    ApiResponse<Page<NotificationResponseDto>> getUserNotifications(String username, int page, int size);
 
-    ApiResponse<Long> getUnreadCount(Long accountId);
+    ApiResponse<Long> getUnreadCount(String username);
 
-    ApiResponse<String> markAsRead(Long notificationId, Long accountId);
+    ApiResponse<String> markAsRead(Long notificationId, String loggedInUsername);
 
-    ApiResponse<String> markAllAsRead(Long accountId);
+    ApiResponse<String> markAllAsRead(String username);
 }

@@ -14,11 +14,11 @@ public interface INotificationRepository extends JpaRepository<Notification, Lon
 
     // Fetch notifications for the inbox, newest first
     @EntityGraph(attributePaths = {"medicationSchedule"})
-    Page<Notification> findByAccountIdOrderBySentAtDesc(Long accountId, Pageable pageable);
+    Page<Notification> findByAccountUsernameOrderBySentAtDesc(String username, Pageable pageable);
 
     // Count unread messages
-    long countByAccountIdAndIsReadFalse(Long accountId);
+    long countByAccountUsernameAndIsReadFalse(String username);
 
     // Helper to mark all as read
-    List<Notification> findByAccountIdAndIsReadFalse(Long accountId);
+    List<Notification> findByAccountUsernameAndIsReadFalse(String username);
 }

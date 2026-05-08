@@ -21,6 +21,7 @@ public interface IMedicationCalendarRepository extends JpaRepository<MedicationC
         JOIN FETCH pd.medicine med
         JOIN FETCH pd.prescription p
         JOIN FETCH p.patient pat
+        JOIN FETCH pat.account acc
         WHERE mc.scheduledDate = :today
         AND mc.status = 'NOT_YET'
         AND ms.takeTime BETWEEN :now AND :timeWindow
@@ -42,6 +43,7 @@ public interface IMedicationCalendarRepository extends JpaRepository<MedicationC
         JOIN FETCH pd.medicine med
         JOIN FETCH pd.prescription p
         JOIN FETCH p.patient pat
+        JOIN FETCH pat.account acc
         WHERE mc.status IN ('NOT_YET', 'REMINDED')
         AND (
         mc.scheduledDate < :today

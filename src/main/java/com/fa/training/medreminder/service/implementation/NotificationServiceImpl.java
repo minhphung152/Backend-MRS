@@ -3,6 +3,7 @@ package com.fa.training.medreminder.service.implementation;
 import com.fa.training.medreminder.common.ApiResponse;
 import com.fa.training.medreminder.dto.notification.NotificationResponseDto;
 import com.fa.training.medreminder.entity.Notification;
+import com.fa.training.medreminder.exception.UnauthorizedException;
 import com.fa.training.medreminder.mapper.NotificationMapper;
 import com.fa.training.medreminder.repository.contract.INotificationRepository;
 import com.fa.training.medreminder.service.contract.INotificationService;
@@ -41,10 +42,10 @@ public class NotificationServiceImpl implements INotificationService {
     }
 
     @Override
-    public ApiResponse<Page<NotificationResponseDto>> getUserNotifications(Long accountId, int page, int size) {
+    public ApiResponse<Page<NotificationResponseDto>> getUserNotifications(String username, int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
 
-        Page<Notification> notifications = notificationRepository.findByAccountIdOrderBySentAtDesc(accountId, pageable);
+        Page<Notification> notifications = notificationRepository.findByAccountUsernameOrderBySentAtDesc(username, pageable);
 
         Page<NotificationResponseDto> dtoPage = notifications.map(mapper::toDto);
 
@@ -52,16 +53,20 @@ public class NotificationServiceImpl implements INotificationService {
     }
 
     @Override
-    public ApiResponse<Long> getUnreadCount(Long accountId) {
-        Long count = notificationRepository.countByAccountIdAndIsReadFalse(accountId);
+    public ApiResponse<Long> getUnreadCount(String username) {
+        Long count = notificationRepository.countByAccountUsernameAndIsReadFalse(username);
         return ApiResponse.success(count);
     }
 
     @Override
     @Transactional
-    public ApiResponse<String> markAsRead(Long notificationId, Long accountId) {
+    public ApiResponse<String> markAsRead(Long notificationId, String loggedInUsername) {
         notificationRepository.findById(notificationId).ifPresent(notification -> {
-            if (notification.getAccount().getId().equals(accountId) && !notification.isRead()) {
+            if (!notification.getAccount().getUsername().equals(loggedInUsername)) {
+                throw new UnauthorizedException("You do not have permission to modify this notification");
+            }
+
+            if (!notification.isRead()) {
                 notification.setRead(true);
                 notification.setReadAt(LocalDateTime.now());
                 notificationRepository.save(notification);
@@ -72,8 +77,8 @@ public class NotificationServiceImpl implements INotificationService {
 
     @Override
     @Transactional
-    public ApiResponse<String> markAllAsRead(Long accountId) {
-        List<Notification> unreadList = notificationRepository.findByAccountIdAndIsReadFalse(accountId);
+    public ApiResponse<String> markAllAsRead(String username) {
+        List<Notification> unreadList = notificationRepository.findByAccountUsernameAndIsReadFalse(username);
         LocalDateTime now = LocalDateTime.now();
 
         unreadList.forEach(n -> {
