@@ -150,12 +150,18 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
 
     @Override
     public ApiResponse<List<PrescriptionResponseDto>> findByDoctorid(Long doctorId) {
-        List<Prescription> result = prescriptionDal.findByDoctorId(doctorId);
-
-        List<PrescriptionResponseDto> responseList = result.stream()
+        List<PrescriptionResponseDto> responseList = prescriptionDal.findByDoctorId(doctorId).stream()
                 .map(prescriptionMapper::toDto)
                 .toList();
+        return ApiResponse.success("Prescriptions retrieved successfully", responseList);
+    }
 
+    @Override
+    public ApiResponse<List<PrescriptionResponseDto>> findMyPrescriptions(String username) {
+        Doctor doctor = resolveDoctor(username);
+        List<PrescriptionResponseDto> responseList = prescriptionDal.findByDoctorId(doctor.getId()).stream()
+                .map(prescriptionMapper::toDto)
+                .toList();
         return ApiResponse.success("Prescriptions retrieved successfully", responseList);
     }
 

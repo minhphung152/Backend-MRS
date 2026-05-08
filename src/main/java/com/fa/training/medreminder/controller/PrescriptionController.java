@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -49,11 +50,11 @@ public class PrescriptionController {
         return prescriptionService.assignPatient(prescriptionId, patientId, authentication.getName());
     }
 
-    @GetMapping("/findAll/{doctorId}")
-    @Operation(summary = "Find all prescription by doctorID")
-    public ApiResponse<List<PrescriptionResponseDto>> findAllPrescriptionByDoctorId(
-            @PathVariable Long doctorId) {
-        return prescriptionService.findByDoctorid(doctorId);
+    @GetMapping("/my")
+    @PreAuthorize("hasRole('DOCTOR')")
+    @Operation(summary = "Get my prescriptions", description = "Doctor retrieves their own prescriptions. DoctorId is resolved from JWT token, no need to pass it.")
+    public ApiResponse<List<PrescriptionResponseDto>> getMyPrescriptions(Authentication authentication) {
+        return prescriptionService.findMyPrescriptions(authentication.getName());
     }
 
     @GetMapping("/patient/{patientId}")

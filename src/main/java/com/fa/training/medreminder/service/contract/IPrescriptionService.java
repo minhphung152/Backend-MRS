@@ -20,5 +20,7 @@ public interface IPrescriptionService {
 
     ApiResponse<List<PrescriptionResponseDto>> findByDoctorid(Long doctorId);
 
+    ApiResponse<List<PrescriptionResponseDto>> findMyPrescriptions(String username);
+
     ApiResponse<List<PrescriptionResponseDto>> findByPatientId(Long patientId);
 }
