@@ -1,8 +1,9 @@
 package com.fa.training.medreminder.controller;
 
 
+import com.fa.training.medreminder.common.ApiResponse;
 import com.fa.training.medreminder.common.PagedResponse;
-import com.fa.training.medreminder.dto.medicine.MedicineResponse;
+import com.fa.training.medreminder.dto.medicine.MedicineApiResponse;
 import com.fa.training.medreminder.service.contract.IMedicineService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -21,20 +22,39 @@ public class MedicineController {
 
     private final IMedicineService medicineService;
 
-    // sử dụng “batch + paging” để lấy dữ liệu từng phần, rồi thêm vào database 1 lượt
-    @GetMapping("/getAllMedicineFromApi")
-    public List<MedicineResponse> getAllMedicineFromApi() throws Exception {
+    @GetMapping("/get-all-medicine-from-api")
+    public ApiResponse<String> getAllMedicineFromApi() throws Exception {
         return medicineService.getAllMedicinesFromApi();
     }
 
-    @GetMapping("/search")
-    public PagedResponse<MedicineResponse> searchMedicines(
-            @RequestParam(required = false) String name,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "0") int size
+    @GetMapping("/set-active-medicine")
+    public ApiResponse<String> setActiveMedicine(
+            @RequestParam Long id
     ) throws Exception {
-        return medicineService.findByNameContainingIgnoreCase(name, page, size);
+        return medicineService.setActiveMedicine(id);
     }
 
 
+    @GetMapping("/search")
+    public PagedResponse<MedicineApiResponse> searchMedicines(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) Boolean active,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        return medicineService.findByNameContainingIgnoreCase(
+                name,
+                active,
+                page,
+                size
+        );
+    }
+
+    @GetMapping
+    public PagedResponse<MedicineApiResponse> getAll(@RequestParam(defaultValue = "0") int page,
+                                                     @RequestParam(defaultValue = "10") int size,
+                                                     @RequestParam(required = false) Boolean active
+    ) {
+        return medicineService.findAll(page, size, active);
+    }
 }

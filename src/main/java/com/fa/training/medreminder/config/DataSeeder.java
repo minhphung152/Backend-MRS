@@ -240,21 +240,35 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     private void seedPrescriptionsAndSchedules() {
-        // Fetch existing entities
-        Doctor doc1 = doctorRepository.findAll().get(0);
-        Patient pat1 = patientRepository.findAll().get(0);
-        Medicine nebulomax = medicineRepository
-                .findByNameContainingIgnoreCase("nebulomax", PageRequest.of(0, 10)).getContent().get(0);
 
-        Doctor doc2 = doctorRepository.findAll().get(1);
-        Patient pat2 = patientRepository.findAll().get(1);
-        Medicine azamun = medicineRepository
-                .findByNameContainingIgnoreCase("azamun", PageRequest.of(0, 10)).getContent().get(0);
+        List<Doctor> doctors = doctorRepository.findAll();
+        List<Patient> patients = patientRepository.findAll();
+        List<Medicine> medicines = medicineRepository
+                .findAll(PageRequest.of(0, 2))
+                .getContent();
+
+        if (doctors.size() < 2 || patients.size() < 2 || medicines.size() < 2) {
+            log.warn(
+                    "Not enough data to seed prescriptions. doctors={}, patients={}, medicines={}",
+                    doctors.size(),
+                    patients.size(),
+                    medicines.size()
+            );
+            return;
+        }
+
+        Doctor doc1 = doctors.get(0);
+        Doctor doc2 = doctors.get(1);
+
+        Patient pat1 = patients.get(0);
+        Patient pat2 = patients.get(1);
+
+        Medicine medicine1 = medicines.get(0);
+        Medicine medicine2 = medicines.get(1);
 
         LocalDate today = LocalDate.now();
-        LocalTime testingTime = LocalTime.now().plusMinutes(2); // Triggers 2 minutes after app starts
+        LocalTime testingTime = LocalTime.now().plusMinutes(2);
 
-        // Create prescription
         Prescription prescription1 = Prescription.builder()
                 .name("Post-Checkup Medication")
                 .doctor(doc1)
@@ -274,14 +288,12 @@ public class DataSeeder implements CommandLineRunner {
                 .issueDate(today)
                 .note("Must complete the full course of antibiotics.")
                 .build();
-        prescriptionRepository.save(prescription1);
-        prescriptionRepository.save(prescription2);
 
-        // Create prescription detail
+        prescriptionRepository.saveAll(List.of(prescription1, prescription2));
 
         PrescriptionDetail detail1 = PrescriptionDetail.builder()
                 .prescription(prescription1)
-                .medicine(nebulomax)
+                .medicine(medicine1)
                 .dosage("1 tablet")
                 .frequencyType(FrequencyType.DAILY)
                 .frequencyValues("{\"days\": [\"MON\", \"TUE\", \"WED\", \"THU\", \"FRI\", \"SAT\", \"SUN\"]}")
@@ -292,7 +304,7 @@ public class DataSeeder implements CommandLineRunner {
 
         PrescriptionDetail detail2 = PrescriptionDetail.builder()
                 .prescription(prescription2)
-                .medicine(azamun)
+                .medicine(medicine2)
                 .dosage("1 capsule")
                 .frequencyType(FrequencyType.DAILY)
                 .frequencyValues("{\"days\": [\"MON\", \"TUE\", \"WED\", \"THU\", \"FRI\", \"SAT\", \"SUN\"]}")
@@ -301,18 +313,14 @@ public class DataSeeder implements CommandLineRunner {
                 .note("Take with a full glass of water")
                 .build();
 
-        prescriptionDetailRepository.save(detail1);
-        prescriptionDetailRepository.save(detail2);
+        prescriptionDetailRepository.saveAll(List.of(detail1, detail2));
 
-        // Create schedules (Time of Day)
-        // Morning Dose
         MedicationSchedule schedule1 = MedicationSchedule.builder()
                 .prescriptionDetail(detail1)
-                .takeTime(LocalTime.of(8, 0)) // 8:00 AM
+                .takeTime(LocalTime.of(8, 0))
                 .mealContext(MealContext.AFTER_EATING)
                 .build();
 
-        // Upcoming dose
         MedicationSchedule upcomingSchedule1 = MedicationSchedule.builder()
                 .prescriptionDetail(detail1)
                 .takeTime(testingTime)
@@ -324,10 +332,11 @@ public class DataSeeder implements CommandLineRunner {
                 .takeTime(testingTime)
                 .mealContext(MealContext.BEFORE_EATING)
                 .build();
-        medicationScheduleRepository.saveAll(List.of(schedule1, upcomingSchedule1, upcomingSchedule2));
 
-        // Create calendar entries for Today
-        // Simulate the patient already took the morning pill
+        medicationScheduleRepository.saveAll(
+                List.of(schedule1, upcomingSchedule1, upcomingSchedule2)
+        );
+
         MedicationCalendar calendar1 = MedicationCalendar.builder()
                 .medicationSchedule(schedule1)
                 .scheduledDate(today)
@@ -349,7 +358,9 @@ public class DataSeeder implements CommandLineRunner {
                 .updatedAt(LocalDateTime.now())
                 .build();
 
-        calendarRepository.saveAll(List.of(calendar1, upcomingCalendar1, upcomingCalendar2));
+        calendarRepository.saveAll(
+                List.of(calendar1, upcomingCalendar1, upcomingCalendar2)
+        );
 
         log.info("Seeded prescriptions, schedules, and calendar successfully");
     }
