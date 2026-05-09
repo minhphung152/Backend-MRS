@@ -54,4 +54,21 @@ public interface IMedicationCalendarRepository extends JpaRepository<MedicationC
             @Param("today") LocalDate today,
             @Param("graceLimit") LocalTime graceLimit
     );
+
+    @Query("""
+        SELECT mc FROM MedicationCalendar mc
+        JOIN FETCH mc.medicationSchedule ms
+        JOIN FETCH ms.prescriptionDetail pd
+        JOIN FETCH pd.prescription p
+        JOIN FETCH p.patient pat
+        JOIN FETCH pat.account acc
+        WHERE acc.username = :username
+        AND mc.scheduledDate BETWEEN :startDate AND :endDate
+        ORDER BY mc.scheduledDate ASC, ms.takeTime ASC
+""")
+    List<MedicationCalendar> findUserCalendarsByDateRange(
+            @Param("username") String username,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate
+    );
 }
