@@ -3,6 +3,7 @@ package com.fa.training.medreminder.controller;
 import com.fa.training.medreminder.common.ApiResponse;
 import com.fa.training.medreminder.dto.prescription.AddMedicineItemDto;
 import com.fa.training.medreminder.dto.prescription.CreatePrescriptionDraftDto;
+import com.fa.training.medreminder.dto.prescription.PrescriptionFullDetailDto;
 import com.fa.training.medreminder.dto.prescription.PrescriptionResponseDto;
 import com.fa.training.medreminder.dto.prescriptiondetail.PrescriptionDetailWithSchedulesResponseDto;
 import com.fa.training.medreminder.service.contract.IPrescriptionService;
@@ -10,6 +11,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -40,20 +42,27 @@ public class PrescriptionController {
         return prescriptionService.addMedicines(prescriptionId, medicines, authentication.getName());
     }
 
-    @PatchMapping("/{prescriptionId}/assign-patient/{patientId}")
-    @Operation(summary = "Step 3 - Assign patient and activate prescription", description = "Doctor assigns a patient to the prescription and changes status from DRAFT to ACTIVE.")
-    public ApiResponse<PrescriptionResponseDto> assignPatient(
+    @PatchMapping("/{prescriptionId}/assign-patients")
+    @Operation(summary = "Step 3 - Assign patients and activate prescription", description = "1 patient: update original prescription to ACTIVE. 2+ patients: first patient updates original, each additional patient gets a full clone (Prescription + PrescriptionDetails + MedicationSchedules).")
+    public ApiResponse<List<PrescriptionResponseDto>> assignPatients(
             @PathVariable Long prescriptionId,
-            @PathVariable Long patientId,
+            @RequestBody List<Long> patientIds,
             Authentication authentication) {
-        return prescriptionService.assignPatient(prescriptionId, patientId, authentication.getName());
+        return prescriptionService.assignPatients(prescriptionId, patientIds, authentication.getName());
     }
 
-    @GetMapping("/findAll/{doctorId}")
-    @Operation(summary = "Find all prescription by doctorID")
-    public ApiResponse<List<PrescriptionResponseDto>> findAllPrescriptionByDoctorId(
-            @PathVariable Long doctorId) {
-        return prescriptionService.findByDoctorid(doctorId);
+    @GetMapping("/my")
+    @PreAuthorize("hasRole('DOCTOR')")
+    @Operation(summary = "Get my prescriptions", description = "Doctor retrieves their own prescriptions. DoctorId is resolved from JWT token, no need to pass it.")
+    public ApiResponse<List<PrescriptionResponseDto>> getMyPrescriptions(Authentication authentication) {
+        return prescriptionService.findMyPrescriptions(authentication.getName());
+    }
+
+    @GetMapping("/{prescriptionId}")
+    @Operation(summary = "Get full detail of a prescription", description = "Returns prescription info with doctor name, patient name, medicine names, dosages, and schedules — all IDs are resolved to names for display.")
+    public ApiResponse<PrescriptionFullDetailDto> getPrescriptionDetail(
+            @PathVariable Long prescriptionId) {
+        return prescriptionService.getPrescriptionDetail(prescriptionId);
     }
 
     @GetMapping("/patient/{patientId}")
