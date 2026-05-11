@@ -2,6 +2,7 @@ package com.fa.training.medreminder.controller;
 
 import com.fa.training.medreminder.common.ApiResponse;
 import com.fa.training.medreminder.dto.medicationCalendar.MedicationCalendarResponseDto;
+import com.fa.training.medreminder.dto.report.ComplianceReportDto;
 import com.fa.training.medreminder.entity.enums.MedicationStatus;
 import com.fa.training.medreminder.service.contract.IMedicationCalendarService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -40,5 +41,14 @@ public class MedicationCalendarController {
         String loggedInUsername = principal.getName();
 
         return medicationCalendarService.updateMedicationStatus(calendarId, status, loggedInUsername);
+    }
+
+    @GetMapping(path = "/reports/compliance/{prescriptionId}")
+    public ApiResponse<ComplianceReportDto> getPrescriptionCompliance(
+            @PathVariable Long prescriptionId,
+            Principal principal
+    ) {
+        String username = principal.getName();
+        return medicationCalendarService.getComplianceStats(prescriptionId, username);
     }
 }

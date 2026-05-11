@@ -2,6 +2,7 @@ package com.fa.training.medreminder.service.implementation;
 
 import com.fa.training.medreminder.common.ApiResponse;
 import com.fa.training.medreminder.dto.medicationCalendar.MedicationCalendarResponseDto;
+import com.fa.training.medreminder.dto.report.ComplianceReportDto;
 import com.fa.training.medreminder.entity.MedicationCalendar;
 import com.fa.training.medreminder.entity.enums.MedicationStatus;
 import com.fa.training.medreminder.exception.ResourceNotFoundException;
@@ -65,5 +66,37 @@ public class MedicationCalendarServiceImpl implements IMedicationCalendarService
         medicationCalendarRepository.save(calendar);
 
         return ApiResponse.success("Update medication status successfully.");
+    }
+
+    @Override
+    public ApiResponse<ComplianceReportDto> getComplianceStats(Long prescriptionId, String username) {
+        Object[][] stats = medicationCalendarRepository.getComplianceStats(prescriptionId, username);
+
+        // If the array is empty or the first row is null, it means no record exist yet.
+        if (stats == null || stats.length == 0 || stats[0][0] == null) {
+            throw new ResourceNotFoundException("No calendar records found for this prescription.");
+        }
+
+        long totalDoses = (long) stats[0][0];
+        long takenDoses = stats [0][1] != null ? (long) stats[0][1] : 0L;
+
+        // Prevent divide by 0
+        if (totalDoses == 0) {
+            totalDoses = 1;
+        }
+
+        // Calculate the Proportion of Days Covered
+        double adherencePercentage = ((double) takenDoses / totalDoses) * 100.0;
+
+        ComplianceReportDto report = new ComplianceReportDto();
+        report.setPrescriptionId(prescriptionId);
+        report.setTotalScheduledDoses((int) totalDoses);
+        report.setTakenDoses((int) takenDoses);
+        report.setMissedOrSkippedDoses((int) (totalDoses - takenDoses));
+
+        // Round to 1 decimal place
+        report.setAdherencePercentage(Math.round(adherencePercentage * 10.0) / 10.0);
+
+        return ApiResponse.success(report);
     }
 }
