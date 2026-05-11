@@ -9,8 +9,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
+
 @RestController
-@RequestMapping(path = "api/inbox")
+@RequestMapping(path = "api/notifications")
 @RequiredArgsConstructor
 @Tag(name = "Notifications")
 public class NotificationController {
@@ -19,28 +21,29 @@ public class NotificationController {
 
     @GetMapping
     public ApiResponse<Page<NotificationResponseDto>> getNotifications(
-            @RequestParam Long accountId,
+            Principal principal,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
-        return notificationService.getUserNotifications(accountId, page, size);
+        String username = principal.getName();
+        return notificationService.getUserNotifications(username, page, size);
     }
 
     @GetMapping(path = "/unread-count")
-    public ApiResponse<Long> getUnreadCount(@RequestParam Long accountId) {
-        return notificationService.getUnreadCount(accountId);
+    public ApiResponse<Long> getUnreadCount(Principal principal) {
+        return notificationService.getUnreadCount(principal.getName());
     }
 
-    @PutMapping("/{id}/read")
+    @PutMapping("/{notificationId}/read")
     public ApiResponse<String> markAsRead(
-            @PathVariable Long id,
-            @RequestParam Long accountId
+            @PathVariable Long notificationId,
+            Principal principal
     ) {
-        return notificationService.markAsRead(id, accountId);
+        return notificationService.markAsRead(notificationId, principal.getName());
     }
 
     @PutMapping("/read-all")
-    public ApiResponse<String> markAllAsRead(@RequestParam Long accountId) {
-        return notificationService.markAllAsRead(accountId);
+    public ApiResponse<String> markAllAsRead(Principal principal) {
+        return notificationService.markAllAsRead(principal.getName());
     }
 }
