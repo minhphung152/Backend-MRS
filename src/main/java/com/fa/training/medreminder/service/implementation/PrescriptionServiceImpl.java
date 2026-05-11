@@ -29,6 +29,7 @@ import com.fa.training.medreminder.mapper.MedicationScheduleMapper;
 import com.fa.training.medreminder.mapper.PrescriptionDetailMapper;
 import com.fa.training.medreminder.mapper.PrescriptionMapper;
 import com.fa.training.medreminder.repository.contract.IMedicineRepository;
+import com.fa.training.medreminder.service.contract.IMedicationCalendarService;
 import com.fa.training.medreminder.service.contract.IPrescriptionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -56,6 +57,7 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
     private final PrescriptionMapper prescriptionMapper;
     private final PrescriptionDetailMapper prescriptionDetailMapper;
     private final MedicationScheduleMapper medicationScheduleMapper;
+    private final IMedicationCalendarService medicationCalendarService;
     private final PrescriptionStatus STATUS_DRAFT = PrescriptionStatus.DRAFT;
     private final PrescriptionStatus STATUS_ACTIVE = PrescriptionStatus.ACTIVE;
 
@@ -157,6 +159,8 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
         for (int i = 1; i < patients.size(); i++) {
             result.add(prescriptionMapper.toDto(cloneForPatient(prescription, patients.get(i))));
         }
+
+        medicationCalendarService.generateCalendarsForPrescription(prescription);
 
         return ApiResponse.success("Patients assigned and prescriptions activated", result);
     }

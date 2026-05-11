@@ -3,6 +3,7 @@ package com.fa.training.medreminder.service.contract;
 import com.fa.training.medreminder.common.ApiResponse;
 import com.fa.training.medreminder.dto.medicationCalendar.MedicationCalendarResponseDto;
 import com.fa.training.medreminder.dto.report.ComplianceReportDto;
+import com.fa.training.medreminder.entity.Prescription;
 import com.fa.training.medreminder.entity.enums.MedicationStatus;
 
 import java.time.LocalDate;
@@ -15,4 +16,6 @@ public interface IMedicationCalendarService {
     ApiResponse<String> updateMedicationStatus(Long calendarId, MedicationStatus newStatus, String loggedInUsername);
 
     ApiResponse<ComplianceReportDto> getComplianceStats(Long prescriptionId, String username);
+
+    ApiResponse<String> generateCalendarsForPrescription(Prescription prescription);
 }

@@ -4,6 +4,10 @@ import com.fa.training.medreminder.common.ApiResponse;
 import com.fa.training.medreminder.dto.medicationCalendar.MedicationCalendarResponseDto;
 import com.fa.training.medreminder.dto.report.ComplianceReportDto;
 import com.fa.training.medreminder.entity.MedicationCalendar;
+import com.fa.training.medreminder.entity.MedicationSchedule;
+import com.fa.training.medreminder.entity.Prescription;
+import com.fa.training.medreminder.entity.PrescriptionDetail;
+import com.fa.training.medreminder.entity.enums.FrequencyType;
 import com.fa.training.medreminder.entity.enums.MedicationStatus;
 import com.fa.training.medreminder.exception.ResourceNotFoundException;
 import com.fa.training.medreminder.exception.UnauthorizedException;
@@ -16,7 +20,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Service
 @RequiredArgsConstructor
@@ -98,5 +106,96 @@ public class MedicationCalendarServiceImpl implements IMedicationCalendarService
         report.setAdherencePercentage(Math.round(adherencePercentage * 10.0) / 10.0);
 
         return ApiResponse.success(report);
+    }
+
+    @Override
+    public ApiResponse<String> generateCalendarsForPrescription(Prescription prescription) {
+        List<MedicationCalendar> calendarsToSave = new ArrayList<>();
+
+        for (PrescriptionDetail detail : prescription.getPrescriptionDetailList()) {
+
+            LocalDate startDate = detail.getStartDate();
+            LocalDate endDate = detail.getEndDate();
+
+            LocalDate currentDate = startDate;
+
+            while (!currentDate.isAfter(endDate)) {
+
+                if (shouldTakeOnDay(startDate, currentDate, detail.getFrequencyType(), detail.getFrequencyValues())) {
+                    for (MedicationSchedule schedule : detail.getMedicationSchedules()) {
+                            MedicationCalendar calendar = MedicationCalendar.builder()
+                                    .medicationSchedule(schedule)
+                                    .scheduledDate(currentDate)
+                                    .status(MedicationStatus.NOT_YET)
+                                    .updatedAt(LocalDateTime.now())
+                                    .build();
+
+                            calendarsToSave.add(calendar);
+                    }
+                }
+                currentDate = currentDate.plusDays(1);
+            }
+        }
+
+        medicationCalendarRepository.saveAll(calendarsToSave);
+
+        return ApiResponse.success("Generated medication calendars successfully.");
+    }
+
+    private boolean shouldTakeOnDay(LocalDate startDate, LocalDate currentDate, FrequencyType type, String frequencyValues) {
+        return switch (type) {
+            case DAILY -> true;
+
+            case SPECIFIC_DAYS -> {
+                if (frequencyValues == null) yield false;
+                String dayPrefix = currentDate.getDayOfWeek().name().substring(0, 3).toUpperCase();
+                yield frequencyValues.toUpperCase().contains(dayPrefix);
+            }
+
+            // Interval expects a simple number (e.g. "3" for every 3 days)
+            case INTERVAL -> {
+                if (frequencyValues == null) yield false;
+                try {
+                    int intervalDays = Integer.parseInt(frequencyValues.trim());
+                    if (intervalDays <= 0) yield false;
+
+                    long daysSinceStart = ChronoUnit.DAYS.between(startDate, currentDate);
+
+                    // If the difference is perfectly divisible by the interval, take the pill
+                    yield daysSinceStart % intervalDays == 0;
+                } catch (NumberFormatException e) {
+                    System.err.println("Failed to parse interval days: " + frequencyValues);
+                    yield false;
+                }
+            }
+
+            // Cycle expects the specific pattern (e.g., "{on:21,off:7}")
+            case CYCLE -> {
+                if (frequencyValues == null) yield false;
+                try {
+                    int onDays = extractNumber(frequencyValues, "on:(\\d+)");
+                    int offDays = extractNumber(frequencyValues, "off:(\\d+)");
+
+                    if (onDays == 0) yield false;
+
+                    long daysSinceStart = ChronoUnit.DAYS.between(startDate, currentDate);
+                    long cycleLength = onDays + offDays;
+
+                    yield (daysSinceStart % cycleLength) < onDays;
+                } catch (Exception e) {
+                    System.err.println("Failed to parse cycle: " + frequencyValues);
+                    yield false;
+                }
+            }
+        };
+    }
+
+    private int extractNumber(String text, String regexPattern) {
+        Pattern pattern = Pattern.compile(regexPattern);
+        Matcher matcher = pattern.matcher(text);
+        if (matcher.find()) {
+            return Integer.parseInt(matcher.group(1));
+        }
+        return 0;
     }
 }
