@@ -21,4 +21,6 @@ public interface IPatientRepository extends JpaRepository<Patient, Long> {
     int assignDoctorToPatient(@Param("doctor") Doctor doctor, @Param("patientId") Long patientId);
 
     Patient findByAccountId(Long accountId);
+
+    List<Patient> findByAssignedDoctorIsNullOrAssignedDoctorId(Long doctorId);
 }

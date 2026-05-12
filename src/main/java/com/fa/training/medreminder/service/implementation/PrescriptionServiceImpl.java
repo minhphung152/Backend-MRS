@@ -9,7 +9,7 @@ import com.fa.training.medreminder.dal.contract.IPrescriptionDal;
 import com.fa.training.medreminder.dal.contract.IPrescriptionDetailDal;
 import com.fa.training.medreminder.dto.medicationschedule.MedicationScheduleResponseDto;
 import com.fa.training.medreminder.dto.prescription.AddMedicineItemDto;
-import com.fa.training.medreminder.dto.prescription.CreatePrescriptionDraftDto;
+import com.fa.training.medreminder.dto.prescription.CreatePrescriptionDto;
 import com.fa.training.medreminder.dto.prescription.MedicineScheduleItemDto;
 import com.fa.training.medreminder.dto.prescription.PrescriptionFullDetailDto;
 import com.fa.training.medreminder.dto.prescription.PrescriptionResponseDto;
@@ -44,9 +44,6 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class PrescriptionServiceImpl implements IPrescriptionService {
 
-//    private static final String STATUS_DRAFT = "DRAFT";
-//    private static final String STATUS_ACTIVE = "ACTIVE";
-
     private final IPrescriptionDal prescriptionDal;
     private final IPrescriptionDetailDal prescriptionDetailDal;
     private final IMedicationScheduleDal medicationScheduleDal;
@@ -58,26 +55,47 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
     private final PrescriptionDetailMapper prescriptionDetailMapper;
     private final MedicationScheduleMapper medicationScheduleMapper;
     private final IMedicationCalendarService medicationCalendarService;
-    private final PrescriptionStatus STATUS_DRAFT = PrescriptionStatus.DRAFT;
-    private final PrescriptionStatus STATUS_ACTIVE = PrescriptionStatus.ACTIVE;
 
     @Override
     @Transactional
-    public ApiResponse<PrescriptionResponseDto> createDraft(CreatePrescriptionDraftDto dto, String username) {
+    public ApiResponse<List<PrescriptionResponseDto>> createPrescription(CreatePrescriptionDto dto, String username) {
         Doctor doctor = resolveDoctor(username);
+        LocalDate issueDate = dto.getIssueDate() != null ? dto.getIssueDate() : LocalDate.now();
 
-        Prescription prescription = Prescription.builder()
-                .name(dto.getName())
-                .doctor(doctor)
-                .patient(null)
-                .diagnosis(dto.getDiagnosis())
-                .status(STATUS_DRAFT)
-                .issueDate(dto.getIssueDate() != null ? dto.getIssueDate() : LocalDate.now())
-                .note(dto.getNote())
-                .build();
+        List<PrescriptionResponseDto> result = dto.getPatientIds().stream().map(patientId -> {
+            Patient patient = patientDal.getPatientById(patientId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Patient not found with id: " + patientId));
 
+            Prescription prescription = Prescription.builder()
+                    .name(dto.getName())
+                    .doctor(doctor)
+                    .patient(patient)
+                    .diagnosis(dto.getDiagnosis())
+                    .status(PrescriptionStatus.DRAFT)
+                    .issueDate(issueDate)
+                    .note(dto.getNote())
+                    .build();
+
+            return prescriptionMapper.toDto(prescriptionDal.save(prescription));
+        }).toList();
+
+        return ApiResponse.success("Prescriptions created successfully", result);
+    }
+
+    @Override
+    @Transactional
+    public ApiResponse<PrescriptionResponseDto> updateStatus(Long prescriptionId, PrescriptionStatus status, String username) {
+        Doctor doctor = resolveDoctor(username);
+        Prescription prescription = prescriptionDal.findById(prescriptionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Prescription not found with id: " + prescriptionId));
+
+        if (!prescription.getDoctor().getId().equals(doctor.getId())) {
+            throw new ResourceNotFoundException("Prescription not found with id: " + prescriptionId);
+        }
+
+        prescription.setStatus(status);
         Prescription saved = prescriptionDal.save(prescription);
-        return ApiResponse.success("Prescription draft created successfully", prescriptionMapper.toDto(saved));
+        return ApiResponse.success("Prescription status updated to " + status, prescriptionMapper.toDto(saved));
     }
 
     @Override
@@ -128,109 +146,6 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
         }
 
         return ApiResponse.success("Medicines added successfully", result);
-    }
-
-    @Override
-    @Transactional
-    public ApiResponse<List<PrescriptionResponseDto>> assignPatients(Long prescriptionId,
-                                                                      List<Long> patientIds,
-                                                                      String username) {
-        Doctor doctor = resolveDoctor(username);
-        Prescription prescription = prescriptionDal.findById(prescriptionId)
-                .orElseThrow(() -> new ResourceNotFoundException("Prescription not found with id: " + prescriptionId));
-
-        if (!prescription.getDoctor().getId().equals(doctor.getId())) {
-            throw new ResourceNotFoundException("Prescription not found with id: " + prescriptionId);
-        }
-
-        List<Patient> patients = patientIds.stream()
-                .map(id -> patientDal.getPatientById(id)
-                        .orElseThrow(() -> new ResourceNotFoundException("Patient not found with id: " + id)))
-                .toList();
-
-        List<PrescriptionResponseDto> result = new ArrayList<>();
-
-        // First patient: update the original prescription in-place
-        prescription.setPatient(patients.get(0));
-        prescription.setStatus(STATUS_ACTIVE);
-        result.add(prescriptionMapper.toDto(prescriptionDal.save(prescription)));
-
-        // Additional patients: clone the entire prescription tree for each one
-        for (int i = 1; i < patients.size(); i++) {
-            result.add(prescriptionMapper.toDto(cloneForPatient(prescription, patients.get(i))));
-        }
-
-        medicationCalendarService.generateCalendarsForPrescription(prescription);
-
-        return ApiResponse.success("Patients assigned and prescriptions activated", result);
-    }
-
-    private Prescription cloneForPatient(Prescription original, Patient patient) {
-        Prescription clone = Prescription.builder()
-                .name(original.getName())
-                .doctor(original.getDoctor())
-                .patient(patient)
-                .diagnosis(original.getDiagnosis())
-                .status(STATUS_ACTIVE)
-                .issueDate(original.getIssueDate())
-                .note(original.getNote())
-                .build();
-        Prescription savedClone = prescriptionDal.save(clone);
-
-        List<PrescriptionDetail> originalDetails = prescriptionDetailDal.findByPrescriptionId(original.getId());
-        for (PrescriptionDetail detail : originalDetails) {
-            PrescriptionDetail clonedDetail = PrescriptionDetail.builder()
-                    .prescription(savedClone)
-                    .medicine(detail.getMedicine())
-                    .dosage(detail.getDosage())
-                    .frequencyType(detail.getFrequencyType())
-                    .frequencyValues(detail.getFrequencyValues())
-                    .startDate(detail.getStartDate())
-                    .endDate(detail.getEndDate())
-                    .note(detail.getNote())
-                    .build();
-            PrescriptionDetail savedDetail = prescriptionDetailDal.save(clonedDetail);
-
-            List<MedicationSchedule> originalSchedules = medicationScheduleDal.findByPrescriptionDetailId(detail.getId());
-            for (MedicationSchedule schedule : originalSchedules) {
-                medicationScheduleDal.save(MedicationSchedule.builder()
-                        .prescriptionDetail(savedDetail)
-                        .takeTime(schedule.getTakeTime())
-                        .mealContext(schedule.getMealContext())
-                        .build());
-            }
-        }
-
-        return savedClone;
-    }
-
-    @Override
-    public ApiResponse<List<PrescriptionResponseDto>> findByDoctorid(Long doctorId) {
-        List<PrescriptionResponseDto> responseList = prescriptionDal.findByDoctorId(doctorId).stream()
-                .map(prescriptionMapper::toDto)
-                .toList();
-        return ApiResponse.success("Prescriptions retrieved successfully", responseList);
-    }
-
-    @Override
-    public ApiResponse<List<PrescriptionResponseDto>> findMyPrescriptions(String username) {
-        Doctor doctor = resolveDoctor(username);
-        List<PrescriptionResponseDto> responseList = prescriptionDal.findByDoctorId(doctor.getId()).stream()
-                .map(prescriptionMapper::toDto)
-                .toList();
-        return ApiResponse.success("Prescriptions retrieved successfully", responseList);
-    }
-
-    @Override
-    public ApiResponse<List<PrescriptionResponseDto>> findByPatientId(Long patientId) {
-        patientDal.getPatientById(patientId)
-                .orElseThrow(() -> new ResourceNotFoundException("Patient not found with id: " + patientId));
-
-        List<PrescriptionResponseDto> responseList = prescriptionDal.findByPatientId(patientId).stream()
-                .map(prescriptionMapper::toDto)
-                .toList();
-
-        return ApiResponse.success("Prescriptions retrieved successfully", responseList);
     }
 
     @Override
@@ -301,6 +216,35 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
                 .build();
 
         return ApiResponse.success("Prescription detail retrieved successfully", dto);
+    }
+
+    @Override
+    public ApiResponse<List<PrescriptionResponseDto>> findByDoctorid(Long doctorId) {
+        List<PrescriptionResponseDto> responseList = prescriptionDal.findByDoctorId(doctorId).stream()
+                .map(prescriptionMapper::toDto)
+                .toList();
+        return ApiResponse.success("Prescriptions retrieved successfully", responseList);
+    }
+
+    @Override
+    public ApiResponse<List<PrescriptionResponseDto>> findMyPrescriptions(String username) {
+        Doctor doctor = resolveDoctor(username);
+        List<PrescriptionResponseDto> responseList = prescriptionDal.findByDoctorId(doctor.getId()).stream()
+                .map(prescriptionMapper::toDto)
+                .toList();
+        return ApiResponse.success("Prescriptions retrieved successfully", responseList);
+    }
+
+    @Override
+    public ApiResponse<List<PrescriptionResponseDto>> findByPatientId(Long patientId) {
+        patientDal.getPatientById(patientId)
+                .orElseThrow(() -> new ResourceNotFoundException("Patient not found with id: " + patientId));
+
+        List<PrescriptionResponseDto> responseList = prescriptionDal.findByPatientId(patientId).stream()
+                .map(prescriptionMapper::toDto)
+                .toList();
+
+        return ApiResponse.success("Prescriptions retrieved successfully", responseList);
     }
 
     private Doctor resolveDoctor(String username) {

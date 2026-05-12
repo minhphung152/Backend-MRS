@@ -49,4 +49,9 @@ public class PatientDalImpl implements IPatientDal {
     public Patient getPatientByAccountId(Long accountId) {
         return patientRepository.findByAccountId(accountId);
     }
+
+    @Override
+    public List<Patient> findAvailableForDoctor(Long doctorId) {
+        return patientRepository.findByAssignedDoctorIsNullOrAssignedDoctorId(doctorId);
+    }
 }

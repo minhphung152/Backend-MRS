@@ -14,6 +14,7 @@ import com.fa.training.medreminder.exception.ResourceNotFoundException;
 import com.fa.training.medreminder.mapper.PatientMapper;
 import com.fa.training.medreminder.service.contract.IPatientService;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -90,5 +91,19 @@ public class PatientServiceImpl implements IPatientService {
     public ApiResponse<PatientResponseDto> findByAccountId(Long accountId) {
         Patient patient = patientDal.getPatientByAccountId(accountId);
         return ApiResponse.success(patientMapper.toDto(patient));
+    }
+
+    @Override
+    public ApiResponse<List<PatientResponseDto>> findAvailableForDoctor(String username) {
+        Account account = accountDal.findByUsername(username)
+                .orElseThrow(() -> new ResourceNotFoundException("Account not found: " + username));
+        Doctor doctor = Optional.ofNullable(doctorDal.getDoctorByAccountId(account.getId()))
+                .orElseThrow(() -> new ResourceNotFoundException("Doctor profile not found for account: " + username));
+
+        List<PatientResponseDto> result = patientDal.findAvailableForDoctor(doctor.getId())
+                .stream()
+                .map(patientMapper::toDto)
+                .toList();
+        return ApiResponse.success("Patients retrieved successfully", result);
     }
 }

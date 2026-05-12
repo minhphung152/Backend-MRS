@@ -20,4 +20,6 @@ public interface IPatientService {
     boolean assignDoctorToPatient(Long doctorId, Long patientId);
 
     ApiResponse<PatientResponseDto> findByAccountId(Long accountId);
+
+    ApiResponse<List<PatientResponseDto>> findAvailableForDoctor(String username);
 }
