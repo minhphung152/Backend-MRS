@@ -53,6 +53,12 @@ public class Account {
 
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
+
+    @Column(name = "resetOtp")
+    private String resetOtp;
+
+    @Column(name = "resetOtpExpiry")
+    private LocalDateTime resetOtpExpiry;
     
     @OneToOne(mappedBy = "account", cascade = CascadeType.ALL)
     private Doctor doctor;
