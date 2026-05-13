@@ -20,4 +20,6 @@ public interface IPatientDal {
     boolean assignDoctorToPatient(Doctor doctor, Long patientId);
 
     Patient getPatientByAccountId(Long accountId);
+
+    List<Patient> findAvailableForDoctor(Long doctorId);
 }

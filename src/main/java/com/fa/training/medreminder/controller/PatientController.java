@@ -3,11 +3,15 @@ package com.fa.training.medreminder.controller;
 import com.fa.training.medreminder.common.ApiResponse;
 import com.fa.training.medreminder.dto.patient.PatientRequestDto;
 import com.fa.training.medreminder.dto.patient.PatientResponseDto;
+import com.fa.training.medreminder.dto.patient.PatientWithAccountDto;
 import com.fa.training.medreminder.service.contract.IPatientService;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -54,6 +58,20 @@ public class PatientController {
         return patientService.update(id, patientDto);
     }
     
+    @GetMapping("/my-patients")
+    @PreAuthorize("hasRole('DOCTOR')")
+    @Operation(summary = "Get my patients", description = "Doctor retrieves their own assigned patients with full personal info (joined with account table).")
+    public ApiResponse<List<PatientWithAccountDto>> getMyPatients(Authentication authentication) {
+        return patientService.findMyPatients(authentication.getName());
+    }
+
+    @GetMapping("/available")
+    @PreAuthorize("hasRole('DOCTOR')")
+    @Operation(summary = "Get patients available for prescription", description = "Returns patients with no assigned doctor OR patients currently managed by the logged-in doctor.")
+    public ApiResponse<List<PatientResponseDto>> getAvailableForDoctor(Authentication authentication) {
+        return patientService.findAvailableForDoctor(authentication.getName());
+    }
+
     @PatchMapping("/assign-doctor/{doctorId}/{patientId}")
     public ResponseEntity assignDoctorToPatient(@PathVariable Long doctorId, @PathVariable Long patientId) {
         boolean isSuccessful = patientService.assignDoctorToPatient(doctorId, patientId);
