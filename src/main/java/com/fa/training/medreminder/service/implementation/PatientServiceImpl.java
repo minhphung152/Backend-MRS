@@ -6,6 +6,7 @@ import com.fa.training.medreminder.dal.contract.IDoctorDal;
 import com.fa.training.medreminder.dal.contract.IPatientDal;
 import com.fa.training.medreminder.dto.patient.PatientRequestDto;
 import com.fa.training.medreminder.dto.patient.PatientResponseDto;
+import com.fa.training.medreminder.dto.patient.PatientWithAccountDto;
 import com.fa.training.medreminder.entity.Account;
 import com.fa.training.medreminder.entity.Doctor;
 import com.fa.training.medreminder.entity.Patient;
@@ -17,6 +18,7 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class PatientServiceImpl implements IPatientService {
@@ -91,6 +93,33 @@ public class PatientServiceImpl implements IPatientService {
     public ApiResponse<PatientResponseDto> findByAccountId(Long accountId) {
         Patient patient = patientDal.getPatientByAccountId(accountId);
         return ApiResponse.success(patientMapper.toDto(patient));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ApiResponse<List<PatientWithAccountDto>> findMyPatients(String username) {
+        Account account = accountDal.findByUsername(username)
+                .orElseThrow(() -> new ResourceNotFoundException("Account not found: " + username));
+        Doctor doctor = Optional.ofNullable(doctorDal.getDoctorByAccountId(account.getId()))
+                .orElseThrow(() -> new ResourceNotFoundException("Doctor profile not found for account: " + username));
+
+        List<PatientWithAccountDto> result = patientDal.getPatientsByDoctor(doctor.getId()).stream()
+                .map(patient -> PatientWithAccountDto.builder()
+                        .id(patient.getId())
+                        .name(patient.getName())
+                        .gender(patient.isGender())
+                        .weight(patient.getWeight())
+                        .height(patient.getHeight())
+                        .accountId(patient.getAccount().getId())
+                        .username(patient.getAccount().getUsername())
+                        .email(patient.getAccount().getEmail())
+                        .phoneNumber(patient.getAccount().getPhoneNumber())
+                        .identityNumber(patient.getAccount().getIdentityNumber())
+                        .dob(patient.getAccount().getDob())
+                        .build())
+                .toList();
+
+        return ApiResponse.success("Patients retrieved successfully", result);
     }
 
     @Override

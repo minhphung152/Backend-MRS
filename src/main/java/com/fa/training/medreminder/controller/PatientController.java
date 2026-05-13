@@ -3,6 +3,7 @@ package com.fa.training.medreminder.controller;
 import com.fa.training.medreminder.common.ApiResponse;
 import com.fa.training.medreminder.dto.patient.PatientRequestDto;
 import com.fa.training.medreminder.dto.patient.PatientResponseDto;
+import com.fa.training.medreminder.dto.patient.PatientWithAccountDto;
 import com.fa.training.medreminder.service.contract.IPatientService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -57,6 +58,13 @@ public class PatientController {
         return patientService.update(id, patientDto);
     }
     
+    @GetMapping("/my-patients")
+    @PreAuthorize("hasRole('DOCTOR')")
+    @Operation(summary = "Get my patients", description = "Doctor retrieves their own assigned patients with full personal info (joined with account table).")
+    public ApiResponse<List<PatientWithAccountDto>> getMyPatients(Authentication authentication) {
+        return patientService.findMyPatients(authentication.getName());
+    }
+
     @GetMapping("/available")
     @PreAuthorize("hasRole('DOCTOR')")
     @Operation(summary = "Get patients available for prescription", description = "Returns patients with no assigned doctor OR patients currently managed by the logged-in doctor.")
