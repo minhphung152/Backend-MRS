@@ -22,6 +22,8 @@ public interface IPatientService {
 
     ApiResponse<PatientResponseDto> findByAccountId(Long accountId);
 
+    ApiResponse<PatientResponseDto> findByUsername(String username);
+
     ApiResponse<List<PatientResponseDto>> findAvailableForDoctor(String username);
 
     ApiResponse<List<PatientWithAccountDto>> findMyPatients(String username);

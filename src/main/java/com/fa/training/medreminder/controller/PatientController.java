@@ -43,6 +43,13 @@ public class PatientController {
         return patientService.findByAccountId(id);
     }
 
+    @GetMapping("/me")
+    @PreAuthorize("hasRole('PATIENT')")
+    @Operation(summary = "Get my patient profile", description = "Patient retrieves their own profile using authentication info.")
+    public ApiResponse<PatientResponseDto> getMyProfile(Authentication authentication) {
+        return patientService.findByUsername(authentication.getName());
+    }
+
     @GetMapping("/by-doctor/{doctorId}")
     public ApiResponse<List<PatientResponseDto>> getByDoctor(@PathVariable Long doctorId) {
         return patientService.findByDoctorId(doctorId);
