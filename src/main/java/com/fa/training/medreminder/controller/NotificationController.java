@@ -2,6 +2,7 @@ package com.fa.training.medreminder.controller;
 
 import com.fa.training.medreminder.common.ApiResponse;
 import com.fa.training.medreminder.dto.notification.NotificationResponseDto;
+import com.fa.training.medreminder.entity.enums.NotificationType;
 import com.fa.training.medreminder.mapper.NotificationMapper;
 import com.fa.training.medreminder.service.contract.INotificationService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -23,10 +24,11 @@ public class NotificationController {
     public ApiResponse<Page<NotificationResponseDto>> getNotifications(
             Principal principal,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) NotificationType type
     ) {
         String username = principal.getName();
-        return notificationService.getUserNotifications(username, page, size);
+        return notificationService.getUserNotifications(username, page, size, type);
     }
 
     @GetMapping(path = "/unread-count")
@@ -46,4 +48,10 @@ public class NotificationController {
     public ApiResponse<String> markAllAsRead(Principal principal) {
         return notificationService.markAllAsRead(principal.getName());
     }
+
+    @DeleteMapping("/delete/{id}")
+    public ApiResponse<String> deleteNotification(@PathVariable Long id) {
+        return notificationService.deleteNotification(id);
+    }
+
 }

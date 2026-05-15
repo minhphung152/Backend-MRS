@@ -44,11 +44,12 @@ public class NotificationServiceImpl implements INotificationService {
     }
 
     @Override
-    public ApiResponse<Page<NotificationResponseDto>> getUserNotifications(String username, int page, int size) {
+    public ApiResponse<Page<NotificationResponseDto>> getUserNotifications(String username, int page, int size, NotificationType type
+    ) {
         Pageable pageable = PageRequest.of(page, size);
 
-        Page<Notification> notifications = notificationRepository.findByAccountUsernameOrderBySentAtDesc(username, pageable);
-
+        Page<Notification> notifications =
+                notificationRepository.findNotifications(username, type, pageable);
         Page<NotificationResponseDto> dtoPage = notifications.map(mapper::toDto);
 
         return ApiResponse.success(dtoPage);
@@ -103,5 +104,17 @@ public class NotificationServiceImpl implements INotificationService {
         notification.setRead(false);
 
         notificationRepository.save(notification);
+    }
+
+    @Override
+    public ApiResponse<String> deleteNotification(Long id) {
+        Notification notification = notificationRepository.findById(id).orElse(null);
+
+        if (notification == null) {
+            return ApiResponse.error("Notification not found");
+        }
+        notificationRepository.delete(notification);
+
+        return ApiResponse.success("Delete notification successfully");
     }
 }
