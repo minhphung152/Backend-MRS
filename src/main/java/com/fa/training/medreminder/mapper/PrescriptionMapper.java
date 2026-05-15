@@ -20,6 +20,7 @@ public class PrescriptionMapper {
                 .name(prescription.getName())
                 .doctorId(prescription.getDoctor() != null ? prescription.getDoctor().getId() : null)
                 .patientId(prescription.getPatient() != null ? prescription.getPatient().getId() : null)
+                .patientName(prescription.getPatient() != null ? prescription.getPatient().getName() : null)
                 .diagnosis(prescription.getDiagnosis())
                 .status(prescription.getStatus())
                 .issueDate(prescription.getIssueDate())

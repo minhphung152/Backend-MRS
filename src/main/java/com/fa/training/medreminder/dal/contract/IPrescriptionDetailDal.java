@@ -12,4 +12,6 @@ public interface IPrescriptionDetailDal {
     Optional<PrescriptionDetail> findById(Long id);
 
     List<PrescriptionDetail> findByPrescriptionId(Long prescriptionId);
+
+    void deleteByPrescriptionId(Long prescriptionId);
 }

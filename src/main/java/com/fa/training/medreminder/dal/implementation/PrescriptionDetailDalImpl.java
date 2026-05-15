@@ -29,4 +29,9 @@ public class PrescriptionDetailDalImpl implements IPrescriptionDetailDal {
     public List<PrescriptionDetail> findByPrescriptionId(Long prescriptionId) {
         return prescriptionDetailRepository.findByPrescriptionId(prescriptionId);
     }
+
+    @Override
+    public void deleteByPrescriptionId(Long prescriptionId) {
+        prescriptionDetailRepository.deleteByPrescriptionId(prescriptionId);
+    }
 }

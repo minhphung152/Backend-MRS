@@ -14,6 +14,7 @@ public class PrescriptionResponseDto {
     private String name;
     private Long doctorId;
     private Long patientId;
+    private String patientName;
     private String diagnosis;
     private PrescriptionStatus status;
     private LocalDate issueDate;

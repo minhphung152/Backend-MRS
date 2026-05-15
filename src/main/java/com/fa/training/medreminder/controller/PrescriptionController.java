@@ -5,6 +5,7 @@ import com.fa.training.medreminder.dto.prescription.AddMedicineItemDto;
 import com.fa.training.medreminder.dto.prescription.CreatePrescriptionDto;
 import com.fa.training.medreminder.dto.prescription.PrescriptionFullDetailDto;
 import com.fa.training.medreminder.dto.prescription.PrescriptionResponseDto;
+import com.fa.training.medreminder.dto.prescription.UpdatePrescriptionDto;
 import com.fa.training.medreminder.dto.prescriptiondetail.PrescriptionDetailWithSchedulesResponseDto;
 import com.fa.training.medreminder.entity.enums.PrescriptionStatus;
 import com.fa.training.medreminder.service.contract.IPrescriptionService;
@@ -74,5 +75,34 @@ public class PrescriptionController {
     public ApiResponse<List<PrescriptionResponseDto>> findAllByPatientId(
             @PathVariable Long patientId) {
         return prescriptionService.findByPatientId(patientId);
+    }
+
+    @PutMapping("/{prescriptionId}")
+    @PreAuthorize("hasRole('DOCTOR')")
+    @Operation(summary = "Update prescription info", description = "Update name, diagnosis, issueDate, note. Only the owning doctor can update.")
+    public ApiResponse<PrescriptionResponseDto> updatePrescription(
+            @PathVariable Long prescriptionId,
+            @Valid @RequestBody UpdatePrescriptionDto dto,
+            Authentication authentication) {
+        return prescriptionService.updatePrescription(prescriptionId, dto, authentication.getName());
+    }
+
+    @PutMapping("/{prescriptionId}/medicines")
+    @PreAuthorize("hasRole('DOCTOR')")
+    @Operation(summary = "Update medicines in prescription", description = "Replaces all existing medicines and schedules with the new list. Same format as adding medicines.")
+    public ApiResponse<List<PrescriptionDetailWithSchedulesResponseDto>> updateMedicines(
+            @PathVariable Long prescriptionId,
+            @Valid @RequestBody List<@Valid AddMedicineItemDto> medicines,
+            Authentication authentication) {
+        return prescriptionService.updateMedicines(prescriptionId, medicines, authentication.getName());
+    }
+
+    @DeleteMapping("/{prescriptionId}")
+    @PreAuthorize("hasRole('DOCTOR')")
+    @Operation(summary = "Delete prescription", description = "Deletes the prescription and all related details and schedules. Only allowed when status is DRAFT or CANCELLED.")
+    public ApiResponse<Void> deletePrescription(
+            @PathVariable Long prescriptionId,
+            Authentication authentication) {
+        return prescriptionService.deletePrescription(prescriptionId, authentication.getName());
     }
 }
