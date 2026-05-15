@@ -3,6 +3,7 @@ package com.fa.training.medreminder.service.implementation;
 import com.fa.training.medreminder.common.ApiResponse;
 import com.fa.training.medreminder.dto.notification.NotificationResponseDto;
 import com.fa.training.medreminder.entity.Notification;
+import com.fa.training.medreminder.entity.enums.NotificationType;
 import com.fa.training.medreminder.exception.UnauthorizedException;
 import com.fa.training.medreminder.mapper.NotificationMapper;
 import com.fa.training.medreminder.repository.contract.INotificationRepository;
@@ -42,11 +43,12 @@ public class NotificationServiceImpl implements INotificationService {
     }
 
     @Override
-    public ApiResponse<Page<NotificationResponseDto>> getUserNotifications(String username, int page, int size) {
+    public ApiResponse<Page<NotificationResponseDto>> getUserNotifications(String username, int page, int size, NotificationType type
+    ) {
         Pageable pageable = PageRequest.of(page, size);
 
-        Page<Notification> notifications = notificationRepository.findByAccountUsernameOrderBySentAtDesc(username, pageable);
-
+        Page<Notification> notifications =
+                notificationRepository.findNotifications(username, type, pageable);
         Page<NotificationResponseDto> dtoPage = notifications.map(mapper::toDto);
 
         return ApiResponse.success(dtoPage);
@@ -89,5 +91,17 @@ public class NotificationServiceImpl implements INotificationService {
         notificationRepository.saveAll(unreadList);
 
         return ApiResponse.success("All notifications marked as read");
+    }
+
+    @Override
+    public ApiResponse<String> deleteNotification(Long id) {
+        Notification notification = notificationRepository.findById(id).orElse(null);
+
+        if (notification == null) {
+            return ApiResponse.error("Notification not found");
+        }
+        notificationRepository.delete(notification);
+
+        return ApiResponse.success("Delete notification successfully");
     }
 }

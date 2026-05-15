@@ -3,17 +3,20 @@ package com.fa.training.medreminder.service.contract;
 import com.fa.training.medreminder.common.ApiResponse;
 import com.fa.training.medreminder.dto.notification.NotificationResponseDto;
 import com.fa.training.medreminder.entity.Notification;
+import com.fa.training.medreminder.entity.enums.NotificationType;
 import org.springframework.data.domain.Page;
 
 public interface INotificationService {
 
     ApiResponse<String> createNotificationLog(Notification notification);
 
-    ApiResponse<Page<NotificationResponseDto>> getUserNotifications(String username, int page, int size);
+    ApiResponse<Page<NotificationResponseDto>> getUserNotifications(String username, int page, int size, NotificationType type);
 
     ApiResponse<Long> getUnreadCount(String username);
 
     ApiResponse<String> markAsRead(Long notificationId, String loggedInUsername);
 
     ApiResponse<String> markAllAsRead(String username);
+
+    ApiResponse<String> deleteNotification(Long id);
 }
