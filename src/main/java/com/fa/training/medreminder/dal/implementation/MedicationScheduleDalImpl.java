@@ -23,4 +23,9 @@ public class MedicationScheduleDalImpl implements IMedicationScheduleDal {
     public List<MedicationSchedule> findByPrescriptionDetailId(Long prescriptionDetailId) {
         return medicationScheduleRepository.findByPrescriptionDetailId(prescriptionDetailId);
     }
+
+    @Override
+    public void deleteByPrescriptionDetailId(Long prescriptionDetailId) {
+        medicationScheduleRepository.deleteByPrescriptionDetailId(prescriptionDetailId);
+    }
 }

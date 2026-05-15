@@ -9,4 +9,6 @@ public interface IMedicationScheduleDal {
     MedicationSchedule save(MedicationSchedule schedule);
 
     List<MedicationSchedule> findByPrescriptionDetailId(Long prescriptionDetailId);
+
+    void deleteByPrescriptionDetailId(Long prescriptionDetailId);
 }

@@ -9,4 +9,6 @@ import java.util.List;
 @Repository
 public interface IPrescriptionDetailRepository extends JpaRepository<PrescriptionDetail, Long> {
     List<PrescriptionDetail> findByPrescriptionId(Long prescriptionId);
+
+    void deleteByPrescriptionId(Long prescriptionId);
 }

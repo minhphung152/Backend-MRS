@@ -3,6 +3,12 @@ package com.fa.training.medreminder.service.implementation;
 import com.fa.training.medreminder.common.ApiResponse;
 import com.fa.training.medreminder.dal.contract.*;
 import com.fa.training.medreminder.dto.medicationschedule.MedicationScheduleResponseDto;
+import com.fa.training.medreminder.dto.prescription.AddMedicineItemDto;
+import com.fa.training.medreminder.dto.prescription.CreatePrescriptionDto;
+import com.fa.training.medreminder.dto.prescription.MedicineScheduleItemDto;
+import com.fa.training.medreminder.dto.prescription.PrescriptionFullDetailDto;
+import com.fa.training.medreminder.dto.prescription.PrescriptionResponseDto;
+import com.fa.training.medreminder.dto.prescription.UpdatePrescriptionDto;
 import com.fa.training.medreminder.dto.prescription.*;
 import com.fa.training.medreminder.dto.prescriptiondetail.PrescriptionDetailWithSchedulesResponseDto;
 import com.fa.training.medreminder.entity.*;
@@ -253,6 +259,106 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
                 .toList();
 
         return ApiResponse.success("Prescriptions retrieved successfully", responseList);
+    }
+
+    @Override
+    @Transactional
+    public ApiResponse<PrescriptionResponseDto> updatePrescription(Long prescriptionId, UpdatePrescriptionDto dto, String username) {
+        Doctor doctor = resolveDoctor(username);
+        Prescription prescription = prescriptionDal.findById(prescriptionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Prescription not found with id: " + prescriptionId));
+
+        if (!prescription.getDoctor().getId().equals(doctor.getId())) {
+            throw new ResourceNotFoundException("Prescription not found with id: " + prescriptionId);
+        }
+
+        prescription.setName(dto.getName());
+        prescription.setDiagnosis(dto.getDiagnosis());
+        prescription.setIssueDate(dto.getIssueDate());
+        prescription.setNote(dto.getNote());
+
+        return ApiResponse.success("Prescription updated successfully", prescriptionMapper.toDto(prescriptionDal.save(prescription)));
+    }
+
+    @Override
+    @Transactional
+    public ApiResponse<List<PrescriptionDetailWithSchedulesResponseDto>> updateMedicines(Long prescriptionId,
+                                                                                          List<AddMedicineItemDto> medicines,
+                                                                                          String username) {
+        Doctor doctor = resolveDoctor(username);
+        Prescription prescription = prescriptionDal.findById(prescriptionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Prescription not found with id: " + prescriptionId));
+
+        if (!prescription.getDoctor().getId().equals(doctor.getId())) {
+            throw new ResourceNotFoundException("Prescription not found with id: " + prescriptionId);
+        }
+
+        List<PrescriptionDetail> existingDetails = prescriptionDetailDal.findByPrescriptionId(prescriptionId);
+        for (PrescriptionDetail detail : existingDetails) {
+            medicationScheduleDal.deleteByPrescriptionDetailId(detail.getId());
+        }
+        prescriptionDetailDal.deleteByPrescriptionId(prescriptionId);
+
+        List<PrescriptionDetailWithSchedulesResponseDto> result = new ArrayList<>();
+
+        for (AddMedicineItemDto item : medicines) {
+            Medicine medicine = medicineRepository.findByDavId(item.getMedicineId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Medicine not found with id: " + item.getMedicineId()));
+
+            PrescriptionDetail detail = PrescriptionDetail.builder()
+                    .prescription(prescription)
+                    .medicine(medicine)
+                    .dosage(item.getDosage())
+                    .frequencyType(FrequencyType.valueOf(item.getFrequencyType()))
+                    .frequencyValues(item.getFrequencyValues())
+                    .startDate(item.getStartDate())
+                    .endDate(item.getEndDate())
+                    .note(item.getNote())
+                    .build();
+
+            PrescriptionDetail savedDetail = prescriptionDetailDal.save(detail);
+
+            List<MedicationScheduleResponseDto> scheduleResponses = new ArrayList<>();
+            for (MedicineScheduleItemDto scheduleItem : item.getSchedules()) {
+                MedicationSchedule schedule = MedicationSchedule.builder()
+                        .prescriptionDetail(savedDetail)
+                        .takeTime(scheduleItem.getTakeTime())
+                        .mealContext(MealContext.valueOf(scheduleItem.getMealContext()))
+                        .build();
+
+                MedicationSchedule savedSchedule = medicationScheduleDal.save(schedule);
+                scheduleResponses.add(medicationScheduleMapper.toDto(savedSchedule));
+            }
+
+            result.add(prescriptionDetailMapper.toDtoWithSchedules(savedDetail, scheduleResponses));
+        }
+
+        return ApiResponse.success("Medicines updated successfully", result);
+    }
+
+    @Override
+    @Transactional
+    public ApiResponse<Void> deletePrescription(Long prescriptionId, String username) {
+        Doctor doctor = resolveDoctor(username);
+        Prescription prescription = prescriptionDal.findById(prescriptionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Prescription not found with id: " + prescriptionId));
+
+        if (!prescription.getDoctor().getId().equals(doctor.getId())) {
+            throw new ResourceNotFoundException("Prescription not found with id: " + prescriptionId);
+        }
+
+        if (prescription.getStatus() != PrescriptionStatus.DRAFT && prescription.getStatus() != PrescriptionStatus.CANCELLED) {
+            throw new IllegalStateException("Only prescriptions with status DRAFT or CANCELLED can be deleted");
+        }
+
+        List<PrescriptionDetail> details = prescriptionDetailDal.findByPrescriptionId(prescriptionId);
+        for (PrescriptionDetail detail : details) {
+            medicationScheduleDal.deleteByPrescriptionDetailId(detail.getId());
+        }
+        prescriptionDetailDal.deleteByPrescriptionId(prescriptionId);
+        prescriptionDal.deleteById(prescriptionId);
+
+        return ApiResponse.success("Prescription deleted successfully", null);
     }
 
     private Doctor resolveDoctor(String username) {
