@@ -17,5 +17,7 @@ public interface IMedicationCalendarService {
 
     ApiResponse<ComplianceReportDto> getComplianceStats(Long prescriptionId, String username);
 
-    ApiResponse<String> generateCalendarsForPrescription(Prescription prescription);
+    void generateCalendarsForPrescription(Prescription prescription);
+
+    void cancelFutureSchedulesForPrescription(Long prescriptionId);
 }

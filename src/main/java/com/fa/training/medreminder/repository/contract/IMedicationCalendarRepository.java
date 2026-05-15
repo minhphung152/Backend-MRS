@@ -90,4 +90,14 @@ public interface IMedicationCalendarRepository extends JpaRepository<MedicationC
             @Param("prescriptionId") Long prescriptionId,
             @Param("username") String username
     );
+
+    @Query("""
+        SELECT mc FROM MedicationCalendar mc
+        JOIN mc.medicationSchedule ms
+        JOIN ms.prescriptionDetail pd
+        JOIN pd.prescription p
+        WHERE p.id = :prescriptionId
+        AND mc.status = 'NOT_YET'
+    """)
+    List<MedicationCalendar> findPendingSchedules(@Param("prescriptionId") Long prescriptionId);
 }

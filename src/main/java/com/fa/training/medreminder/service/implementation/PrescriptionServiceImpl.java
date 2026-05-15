@@ -1,12 +1,7 @@
 package com.fa.training.medreminder.service.implementation;
 
 import com.fa.training.medreminder.common.ApiResponse;
-import com.fa.training.medreminder.dal.contract.IAccountDal;
-import com.fa.training.medreminder.dal.contract.IDoctorDal;
-import com.fa.training.medreminder.dal.contract.IMedicationScheduleDal;
-import com.fa.training.medreminder.dal.contract.IPatientDal;
-import com.fa.training.medreminder.dal.contract.IPrescriptionDal;
-import com.fa.training.medreminder.dal.contract.IPrescriptionDetailDal;
+import com.fa.training.medreminder.dal.contract.*;
 import com.fa.training.medreminder.dto.medicationschedule.MedicationScheduleResponseDto;
 import com.fa.training.medreminder.dto.prescription.AddMedicineItemDto;
 import com.fa.training.medreminder.dto.prescription.CreatePrescriptionDto;
@@ -14,23 +9,17 @@ import com.fa.training.medreminder.dto.prescription.MedicineScheduleItemDto;
 import com.fa.training.medreminder.dto.prescription.PrescriptionFullDetailDto;
 import com.fa.training.medreminder.dto.prescription.PrescriptionResponseDto;
 import com.fa.training.medreminder.dto.prescription.UpdatePrescriptionDto;
+import com.fa.training.medreminder.dto.prescription.*;
 import com.fa.training.medreminder.dto.prescriptiondetail.PrescriptionDetailWithSchedulesResponseDto;
-import com.fa.training.medreminder.entity.Account;
-import com.fa.training.medreminder.entity.Doctor;
-import com.fa.training.medreminder.entity.MedicationSchedule;
-import com.fa.training.medreminder.entity.Medicine;
-import com.fa.training.medreminder.entity.Patient;
-import com.fa.training.medreminder.entity.Prescription;
-import com.fa.training.medreminder.entity.PrescriptionDetail;
+import com.fa.training.medreminder.entity.*;
 import com.fa.training.medreminder.entity.enums.FrequencyType;
 import com.fa.training.medreminder.entity.enums.MealContext;
 import com.fa.training.medreminder.entity.enums.PrescriptionStatus;
 import com.fa.training.medreminder.exception.ResourceNotFoundException;
-import com.fa.training.medreminder.mapper.MedicationScheduleMapper;
-import com.fa.training.medreminder.mapper.PrescriptionDetailMapper;
-import com.fa.training.medreminder.mapper.PrescriptionMapper;
+import com.fa.training.medreminder.mapper.*;
 import com.fa.training.medreminder.repository.contract.IMedicineRepository;
 import com.fa.training.medreminder.service.contract.IMedicationCalendarService;
+import com.fa.training.medreminder.service.contract.INotificationService;
 import com.fa.training.medreminder.service.contract.IPrescriptionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -56,6 +45,7 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
     private final PrescriptionDetailMapper prescriptionDetailMapper;
     private final MedicationScheduleMapper medicationScheduleMapper;
     private final IMedicationCalendarService medicationCalendarService;
+    private final INotificationService notificationService;
 
     @Override
     @Transactional
@@ -85,25 +75,9 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
 
     @Override
     @Transactional
-    public ApiResponse<PrescriptionResponseDto> updateStatus(Long prescriptionId, PrescriptionStatus status, String username) {
-        Doctor doctor = resolveDoctor(username);
-        Prescription prescription = prescriptionDal.findById(prescriptionId)
-                .orElseThrow(() -> new ResourceNotFoundException("Prescription not found with id: " + prescriptionId));
-
-        if (!prescription.getDoctor().getId().equals(doctor.getId())) {
-            throw new ResourceNotFoundException("Prescription not found with id: " + prescriptionId);
-        }
-
-        prescription.setStatus(status);
-        Prescription saved = prescriptionDal.save(prescription);
-        return ApiResponse.success("Prescription status updated to " + status, prescriptionMapper.toDto(saved));
-    }
-
-    @Override
-    @Transactional
     public ApiResponse<List<PrescriptionDetailWithSchedulesResponseDto>> addMedicines(Long prescriptionId,
-                                                                                       List<AddMedicineItemDto> medicines,
-                                                                                       String username) {
+                                                                                      List<AddMedicineItemDto> medicines,
+                                                                                      String username) {
         Doctor doctor = resolveDoctor(username);
         Prescription prescription = prescriptionDal.findById(prescriptionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Prescription not found with id: " + prescriptionId));
@@ -147,6 +121,45 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
         }
 
         return ApiResponse.success("Medicines added successfully", result);
+    }
+
+    @Override
+    @Transactional
+    public ApiResponse<PrescriptionResponseDto> updateStatus(Long prescriptionId, PrescriptionStatus status, String username) {
+        Doctor doctor = resolveDoctor(username);
+        Prescription prescription = prescriptionDal.findById(prescriptionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Prescription not found with id: " + prescriptionId));
+
+        if (!prescription.getDoctor().getId().equals(doctor.getId())) {
+            throw new ResourceNotFoundException("Prescription not found with id: " + prescriptionId);
+        }
+
+        PrescriptionStatus oldStatus = prescription.getStatus();
+
+        if (status == PrescriptionStatus.CANCELLED || status == PrescriptionStatus.COMPLETED) {
+             medicationCalendarService.cancelFutureSchedulesForPrescription(prescriptionId);
+        }
+
+        prescription.setStatus(status);
+        Prescription saved = prescriptionDal.save(prescription);
+
+        if (oldStatus == PrescriptionStatus.DRAFT && status == PrescriptionStatus.ACTIVE) {
+
+            List<PrescriptionDetail> memoryDetails = prescriptionDetailDal.findByPrescriptionId(saved.getId());
+            for (PrescriptionDetail detail : memoryDetails) {
+                List<MedicationSchedule> memorySchedules = medicationScheduleDal.findByPrescriptionDetailId(detail.getId());
+                detail.setMedicationSchedules(memorySchedules);
+            }
+            saved.setPrescriptionDetailList(memoryDetails);
+
+            // Generate calendar schedules for this prescription
+            medicationCalendarService.generateCalendarsForPrescription(saved);
+
+            // Send the new prescription alert to the patient
+            notificationService.notifyPatientOfNewPrescription(saved.getPatient(), saved, doctor);
+        }
+
+        return ApiResponse.success("Prescription status updated to " + status, prescriptionMapper.toDto(saved));
     }
 
     @Override

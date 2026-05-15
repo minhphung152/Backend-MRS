@@ -109,7 +109,7 @@ public class MedicationCalendarServiceImpl implements IMedicationCalendarService
     }
 
     @Override
-    public ApiResponse<String> generateCalendarsForPrescription(Prescription prescription) {
+    public void generateCalendarsForPrescription(Prescription prescription) {
         List<MedicationCalendar> calendarsToSave = new ArrayList<>();
 
         for (PrescriptionDetail detail : prescription.getPrescriptionDetailList()) {
@@ -138,8 +138,6 @@ public class MedicationCalendarServiceImpl implements IMedicationCalendarService
         }
 
         medicationCalendarRepository.saveAll(calendarsToSave);
-
-        return ApiResponse.success("Generated medication calendars successfully.");
     }
 
     private boolean shouldTakeOnDay(LocalDate startDate, LocalDate currentDate, FrequencyType type, String frequencyValues) {
@@ -197,5 +195,22 @@ public class MedicationCalendarServiceImpl implements IMedicationCalendarService
             return Integer.parseInt(matcher.group(1));
         }
         return 0;
+    }
+
+    @Override
+    @Transactional
+    public void cancelFutureSchedulesForPrescription(Long prescriptionId) {
+
+        List<MedicationCalendar> pendingSchedules = medicationCalendarRepository.findPendingSchedules(prescriptionId);
+
+        if (pendingSchedules == null || pendingSchedules.isEmpty()) {
+            return;
+        }
+
+        for (MedicationCalendar schedule : pendingSchedules) {
+            schedule.setStatus(MedicationStatus.SKIPPED);
+        }
+
+        medicationCalendarRepository.saveAll(pendingSchedules);
     }
 }
