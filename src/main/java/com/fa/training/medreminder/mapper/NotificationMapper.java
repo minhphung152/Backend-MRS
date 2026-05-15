@@ -14,7 +14,9 @@ public class NotificationMapper {
 
         return NotificationResponseDto.builder()
                 .id(notification.getId())
-                .medicationScheduleId(notification.getMedicationSchedule().getId())
+                .medicationScheduleId(notification.getMedicationSchedule() != null
+                        ? notification.getMedicationSchedule().getId()
+                        : null)
                 .type(notification.getType())
                 .title(notification.getTitle())
                 .description(notification.getDescription())

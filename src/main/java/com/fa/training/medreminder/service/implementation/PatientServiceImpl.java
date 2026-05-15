@@ -96,6 +96,21 @@ public class PatientServiceImpl implements IPatientService {
     }
 
     @Override
+    public ApiResponse<PatientResponseDto> findByUsername(String username) {
+        Optional<Account> accountOpt = accountDal.findByUsername(username);
+        if (accountOpt.isEmpty()) {
+            return ApiResponse.error("Account not found");
+        }
+
+        Account account = accountOpt.get();
+        Patient patient = patientDal.getPatientByAccountId(account.getId());
+
+        PatientResponseDto dto = patientMapper.toDto(patient);
+
+        return ApiResponse.success(dto);
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public ApiResponse<List<PatientWithAccountDto>> findMyPatients(String username) {
         Account account = accountDal.findByUsername(username)

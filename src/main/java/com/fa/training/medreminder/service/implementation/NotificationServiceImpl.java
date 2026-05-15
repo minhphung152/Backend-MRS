@@ -2,7 +2,10 @@ package com.fa.training.medreminder.service.implementation;
 
 import com.fa.training.medreminder.common.ApiResponse;
 import com.fa.training.medreminder.dto.notification.NotificationResponseDto;
+import com.fa.training.medreminder.entity.Doctor;
 import com.fa.training.medreminder.entity.Notification;
+import com.fa.training.medreminder.entity.Patient;
+import com.fa.training.medreminder.entity.Prescription;
 import com.fa.training.medreminder.entity.enums.NotificationType;
 import com.fa.training.medreminder.exception.UnauthorizedException;
 import com.fa.training.medreminder.mapper.NotificationMapper;
@@ -27,7 +30,7 @@ public class NotificationServiceImpl implements INotificationService {
 
     @Override
     @Transactional
-    public ApiResponse<String> createNotificationLog(Notification notification) {
+    public void createNotificationLog(Notification notification) {
 
         Notification newNotification = new Notification();
         newNotification.setMedicationSchedule(notification.getMedicationSchedule());
@@ -38,8 +41,6 @@ public class NotificationServiceImpl implements INotificationService {
         newNotification.setRead(false);
 
         notificationRepository.save(newNotification);
-
-        return ApiResponse.success("Notification generated");
     }
 
     @Override
@@ -91,6 +92,18 @@ public class NotificationServiceImpl implements INotificationService {
         notificationRepository.saveAll(unreadList);
 
         return ApiResponse.success("All notifications marked as read");
+    }
+
+    @Override
+    public void notifyPatientOfNewPrescription(Patient patient, Prescription prescription, Doctor doctor) {
+        Notification notification = new Notification();
+        notification.setAccount(patient.getAccount());
+        notification.setType(NotificationType.PRESCRIPTION_NEW);
+        notification.setTitle("New Prescription: " + prescription.getName());
+        notification.setDescription("Dr. " + doctor.getName() + " has assigned you a new schedule plan.");
+        notification.setRead(false);
+
+        notificationRepository.save(notification);
     }
 
     @Override
