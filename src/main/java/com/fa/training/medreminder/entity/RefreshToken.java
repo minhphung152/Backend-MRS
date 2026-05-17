@@ -7,14 +7,17 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "refresh_token")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class RefreshToken {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
     private Long id;
 
     @Column(name = "token", nullable = false, unique = true, length = 36)
