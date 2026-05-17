@@ -1,15 +1,13 @@
 package com.fa.training.medreminder.entity;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import jakarta.persistence.*;
 import java.util.List;
-import lombok.Builder;
 
 @Entity
 @Table(name = "doctor")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
