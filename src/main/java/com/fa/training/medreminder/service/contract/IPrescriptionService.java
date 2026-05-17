@@ -15,6 +15,7 @@ public interface IPrescriptionService {
 
     ApiResponse<PrescriptionResponseDto> updateStatus(Long prescriptionId, PrescriptionStatus status, String username);
 
+
     ApiResponse<PrescriptionResponseDto> updatePrescription(Long prescriptionId, UpdatePrescriptionDto dto, String username);
 
     ApiResponse<Void> updatePrescriptionByPatient(

@@ -20,7 +20,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -87,14 +86,14 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
         Prescription savedPrescription = prescriptionDal.save(prescription);
 
         List<PrescriptionDetailWithSchedulesResponseDto> result =
-                saveMedicineItems(savedPrescription, dto.getItems());
+                saveMedicineItems(savedPrescription, dto.getItems(), username);
 
         return ApiResponse.success("Prescription created successfully", result);
     }
 
     private List<PrescriptionDetailWithSchedulesResponseDto> saveMedicineItems(
             Prescription prescription,
-            List<AddMedicineItemDto> medicines
+            List<AddMedicineItemDto> medicines, String username
     ) {
         List<PrescriptionDetailWithSchedulesResponseDto> result = new ArrayList<>();
 
@@ -129,6 +128,12 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
                 MedicationSchedule savedSchedule = medicationScheduleDal.save(schedule);
                 scheduleResponses.add(medicationScheduleMapper.toDto(savedSchedule));
             }
+
+            updateStatusByPatient(
+                    prescription.getId(),
+                    PrescriptionStatus.ACTIVE,
+                    username
+            );
 
             result.add(
                     prescriptionDetailMapper.toDtoWithSchedules(savedDetail, scheduleResponses)
@@ -310,6 +315,61 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
         return ApiResponse.success("Prescription status updated to " + status, prescriptionMapper.toDto(saved));
     }
 
+    public void updateStatusByPatient(
+            Long prescriptionId,
+            PrescriptionStatus status,
+            String username
+    ) {
+        Patient patient = resolvePatient(username);
+
+        Prescription prescription = prescriptionDal.findById(prescriptionId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Prescription not found with id: " + prescriptionId
+                ));
+
+        if (prescription.getPatient() == null ||
+                !prescription.getPatient().getId().equals(patient.getId())) {
+            throw new ResourceNotFoundException(
+                    "Prescription not found with id: " + prescriptionId
+            );
+        }
+
+        if (prescription.getDoctor() != null) {
+            throw new IllegalStateException(
+                    "Patient cannot update status of prescription created by doctor"
+            );
+        }
+
+        PrescriptionStatus oldStatus = prescription.getStatus();
+
+        if (status == PrescriptionStatus.CANCELLED || status == PrescriptionStatus.COMPLETED) {
+            medicationCalendarService.cancelFutureSchedulesForPrescription(prescriptionId);
+        }
+
+        prescription.setStatus(status);
+        Prescription saved = prescriptionDal.save(prescription);
+
+        if (oldStatus == PrescriptionStatus.DRAFT && status == PrescriptionStatus.ACTIVE) {
+            List<PrescriptionDetail> memoryDetails =
+                    prescriptionDetailDal.findByPrescriptionId(saved.getId());
+
+            for (PrescriptionDetail detail : memoryDetails) {
+                List<MedicationSchedule> memorySchedules =
+                        medicationScheduleDal.findByPrescriptionDetailId(detail.getId());
+
+                detail.setMedicationSchedules(memorySchedules);
+            }
+
+            saved.setPrescriptionDetailList(memoryDetails);
+
+            medicationCalendarService.generateCalendarsForPrescription(saved);
+        }
+
+        ApiResponse.success(
+                "Prescription status updated to " + status,
+                prescriptionMapper.toDto(saved)
+        );
+    }
 
     @Override
     public ApiResponse<PrescriptionFullDetailDto> getPrescriptionDetailForPatient(

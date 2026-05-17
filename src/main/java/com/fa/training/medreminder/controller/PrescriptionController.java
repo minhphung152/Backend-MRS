@@ -61,6 +61,7 @@ public class PrescriptionController {
         return prescriptionService.updateStatus(prescriptionId, status, authentication.getName());
     }
 
+
     @GetMapping("/{prescriptionId}")
     @Operation(summary = "Get full detail of a prescription", description = "Returns prescription info with doctor name, patient name, medicine names, dosages, and schedules — all IDs are resolved to names for display.")
     public ApiResponse<PrescriptionFullDetailDto> getPrescriptionDetail(
