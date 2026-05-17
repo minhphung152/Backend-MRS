@@ -3,12 +3,6 @@ package com.fa.training.medreminder.service.implementation;
 import com.fa.training.medreminder.common.ApiResponse;
 import com.fa.training.medreminder.dal.contract.*;
 import com.fa.training.medreminder.dto.medicationschedule.MedicationScheduleResponseDto;
-import com.fa.training.medreminder.dto.prescription.AddMedicineItemDto;
-import com.fa.training.medreminder.dto.prescription.CreatePrescriptionDto;
-import com.fa.training.medreminder.dto.prescription.MedicineScheduleItemDto;
-import com.fa.training.medreminder.dto.prescription.PrescriptionFullDetailDto;
-import com.fa.training.medreminder.dto.prescription.PrescriptionResponseDto;
-import com.fa.training.medreminder.dto.prescription.UpdatePrescriptionDto;
 import com.fa.training.medreminder.dto.prescription.*;
 import com.fa.training.medreminder.dto.prescriptiondetail.PrescriptionDetailWithSchedulesResponseDto;
 import com.fa.training.medreminder.entity.*;
@@ -150,10 +144,9 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
                 List<MedicationSchedule> memorySchedules = medicationScheduleDal.findByPrescriptionDetailId(detail.getId());
                 detail.setMedicationSchedules(memorySchedules);
             }
-            saved.setPrescriptionDetailList(memoryDetails);
 
-            // Generate calendar schedules for this prescription
-            medicationCalendarService.generateCalendarsForPrescription(saved);
+            // Generate calendar schedules - pass details directly, don't mutate the managed entity
+            medicationCalendarService.generateCalendarsForPrescription(memoryDetails);
 
             // Send the new prescription alert to the patient
             notificationService.notifyPatientOfNewPrescription(saved.getPatient(), saved, doctor);

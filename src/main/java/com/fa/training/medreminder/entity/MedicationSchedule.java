@@ -23,6 +23,7 @@ public class MedicationSchedule {
     @EqualsAndHashCode.Include
     private Long id;
 
+    @ToString.Exclude
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "prescription_detail_id", nullable = false)
     private PrescriptionDetail prescriptionDetail;
@@ -37,9 +38,11 @@ public class MedicationSchedule {
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
+    @ToString.Exclude
     @OneToMany(mappedBy = "medicationSchedule", cascade = CascadeType.ALL)
     private List<MedicationCalendar> medicationCalendarList;
 
+    @ToString.Exclude
     @OneToMany(mappedBy = "medicationSchedule", cascade = CascadeType.ALL)
     private List<Notification> notifications;
 

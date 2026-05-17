@@ -5,7 +5,6 @@ import com.fa.training.medreminder.dto.medicationCalendar.MedicationCalendarResp
 import com.fa.training.medreminder.dto.report.ComplianceReportDto;
 import com.fa.training.medreminder.entity.MedicationCalendar;
 import com.fa.training.medreminder.entity.MedicationSchedule;
-import com.fa.training.medreminder.entity.Prescription;
 import com.fa.training.medreminder.entity.PrescriptionDetail;
 import com.fa.training.medreminder.entity.enums.FrequencyType;
 import com.fa.training.medreminder.entity.enums.MedicationStatus;
@@ -109,10 +108,10 @@ public class MedicationCalendarServiceImpl implements IMedicationCalendarService
     }
 
     @Override
-    public void generateCalendarsForPrescription(Prescription prescription) {
+    public void generateCalendarsForPrescription(List<PrescriptionDetail> details) {
         List<MedicationCalendar> calendarsToSave = new ArrayList<>();
 
-        for (PrescriptionDetail detail : prescription.getPrescriptionDetailList()) {
+        for (PrescriptionDetail detail : details) {
 
             LocalDate startDate = detail.getStartDate();
             LocalDate endDate = detail.getEndDate();

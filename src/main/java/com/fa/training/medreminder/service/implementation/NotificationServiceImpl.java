@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +28,7 @@ public class NotificationServiceImpl implements INotificationService {
 
     private final INotificationRepository notificationRepository;
     private final NotificationMapper mapper;
+    private final SimpMessagingTemplate messagingTemplate;
 
     @Override
     @Transactional
@@ -40,7 +42,13 @@ public class NotificationServiceImpl implements INotificationService {
         newNotification.setDescription(notification.getDescription());
         newNotification.setRead(false);
 
-        notificationRepository.save(newNotification);
+        Notification saved = notificationRepository.save(newNotification);
+
+        messagingTemplate.convertAndSendToUser(
+                saved.getAccount().getUsername(),
+                "/queue/notifications",
+                mapper.toDto(saved)
+        );
     }
 
     @Override
@@ -103,7 +111,13 @@ public class NotificationServiceImpl implements INotificationService {
         notification.setDescription("Dr. " + doctor.getName() + " has assigned you a new schedule plan.");
         notification.setRead(false);
 
-        notificationRepository.save(notification);
+        Notification saved = notificationRepository.save(notification);
+
+        messagingTemplate.convertAndSendToUser(
+                saved.getAccount().getUsername(),
+                "/queue/notifications",
+                mapper.toDto(saved)
+        );
     }
 
     @Override
