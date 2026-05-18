@@ -4,10 +4,15 @@ import com.fa.training.medreminder.common.ApiResponse;
 import com.fa.training.medreminder.dto.patient.PatientRequestDto;
 import com.fa.training.medreminder.dto.patient.PatientResponseDto;
 import com.fa.training.medreminder.dto.patient.PatientWithAccountDto;
+import com.fa.training.medreminder.dto.prescription.CreatePrescriptionDto;
+import com.fa.training.medreminder.dto.prescription.PrescriptionResponseDto;
+import com.fa.training.medreminder.dto.prescriptiondetail.PrescriptionDetailWithSchedulesResponseDto;
 import com.fa.training.medreminder.service.contract.IPatientService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
+
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -27,6 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Patient", description = "Patient management")
 public class PatientController {
     private final IPatientService patientService;
+
 
     @GetMapping
     public ApiResponse<List<PatientResponseDto>> getAll() {
@@ -84,4 +90,8 @@ public class PatientController {
         boolean isSuccessful = patientService.assignDoctorToPatient(doctorId, patientId);
         return isSuccessful ? ResponseEntity.ok().build() : ResponseEntity.status(409).build();
     }
+
+
+
+
 }
