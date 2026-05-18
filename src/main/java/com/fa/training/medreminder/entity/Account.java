@@ -10,8 +10,8 @@ import lombok.*;
 
 @Entity
 @Table(name = "account")
-@Setter
 @Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
