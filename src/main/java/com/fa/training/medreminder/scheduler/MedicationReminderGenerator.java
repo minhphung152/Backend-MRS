@@ -15,6 +15,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 
@@ -79,15 +80,15 @@ public class MedicationReminderGenerator {
     // Runs every 15 minutes
     @Scheduled(cron = "0 0/15 * * * *")
     public void markMissedMedications() {
-        LocalDate today = LocalDate.now();
-        LocalTime now = LocalTime.now();
+        // Calculate exact cutoff using LocalDateTime to handle midnight crossing safely
+        LocalDateTime graceLimitPoint = LocalDateTime.now().minusMinutes(60);
 
-        // Define a 60-minute grace period
-        LocalTime graceLimit = now.minusMinutes(60);
+        LocalDate limitDate = graceLimitPoint.toLocalDate();
+        LocalTime limitTime = graceLimitPoint.toLocalTime();
 
-        log.info("Checking for missed medications before {}", graceLimit);
+        log.info("Checking for missed medications before {} {}", limitDate, limitTime);
 
-        List<MedicationCalendar> overdueMeds = medicationCalendarRepository.findOverdueMedications(today, graceLimit);
+        List<MedicationCalendar> overdueMeds = medicationCalendarRepository.findOverdueMedications(limitDate, limitTime);
 
         if (overdueMeds.isEmpty()) {
             return;
