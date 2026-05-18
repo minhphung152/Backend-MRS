@@ -3,7 +3,7 @@ package com.fa.training.medreminder.controller;
 import com.fa.training.medreminder.common.ApiResponse;
 import com.fa.training.medreminder.dto.email.EmailRequest;
 import com.fa.training.medreminder.dto.email.ResetPasswordRequest;
-import com.fa.training.medreminder.service.implementation.EmailService;
+import com.fa.training.medreminder.service.implementation.EmailServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -15,11 +15,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class EmailController {
 
     @Autowired
-    private EmailService emailService;
+    private EmailServiceImpl emailService;
 
     @PostMapping("/send")
-    public ApiResponse<String> sendEmail(@RequestBody EmailRequest request) {
-        return emailService.sendEmail(request);
+    public ApiResponse<String> sendEmailForgetPassword(@RequestBody EmailRequest request) {
+        return emailService.sendEmailForgetPassword(request);
     }
 
     @PostMapping("/reset-password")

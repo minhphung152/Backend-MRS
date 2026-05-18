@@ -1,15 +1,17 @@
 package com.fa.training.medreminder.service.implementation;
 
 import com.fa.training.medreminder.common.ApiResponse;
+import com.fa.training.medreminder.dto.email.EmailRequest;
 import com.fa.training.medreminder.dto.notification.NotificationResponseDto;
-import com.fa.training.medreminder.entity.Doctor;
-import com.fa.training.medreminder.entity.Notification;
-import com.fa.training.medreminder.entity.Patient;
-import com.fa.training.medreminder.entity.Prescription;
+import com.fa.training.medreminder.entity.*;
 import com.fa.training.medreminder.entity.enums.NotificationType;
 import com.fa.training.medreminder.exception.UnauthorizedException;
 import com.fa.training.medreminder.mapper.NotificationMapper;
+import com.fa.training.medreminder.repository.contract.IAccountRepository;
+import com.fa.training.medreminder.repository.contract.IDoctorRepository;
 import com.fa.training.medreminder.repository.contract.INotificationRepository;
+import com.fa.training.medreminder.repository.contract.IPatientRepository;
+import com.fa.training.medreminder.service.contract.IEmailService;
 import com.fa.training.medreminder.service.contract.INotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -29,7 +31,8 @@ public class NotificationServiceImpl implements INotificationService {
     private final INotificationRepository notificationRepository;
     private final NotificationMapper mapper;
     private final SimpMessagingTemplate messagingTemplate;
-
+    private final IAccountRepository accountRepository;
+    private final IEmailService emailService;
     @Override
     @Transactional
     public void createNotificationLog(Notification notification) {
@@ -43,12 +46,25 @@ public class NotificationServiceImpl implements INotificationService {
         newNotification.setRead(false);
 
         Notification saved = notificationRepository.save(newNotification);
+        String username =  saved.getAccount().getUsername();
+        Account account = accountRepository.findById(saved.getAccount().getId()).get();
+
 
         messagingTemplate.convertAndSendToUser(
-                saved.getAccount().getUsername(),
+                username,
                 "/queue/notifications",
                 mapper.toDto(saved)
         );
+
+
+
+        EmailRequest request = new EmailRequest();
+        request.setTo(account.getEmail());
+        request.setSubject(notification.getTitle());
+        request.setContent(notification.getDescription());
+
+        emailService.sendEmailNotification(request);
+
     }
 
     @Override
