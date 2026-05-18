@@ -48,7 +48,6 @@ public class NotificationServiceImpl implements INotificationService {
         Notification saved = notificationRepository.save(newNotification);
         String username =  saved.getAccount().getUsername();
         Account account = accountRepository.findById(saved.getAccount().getId()).get();
-
         EmailRequest request = new EmailRequest();
         request.setTo(account.getEmail());
         request.setSubject(notification.getTitle());
