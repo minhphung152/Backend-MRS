@@ -46,13 +46,13 @@ public interface IMedicationCalendarRepository extends JpaRepository<MedicationC
         JOIN FETCH pat.account acc
         WHERE mc.status IN ('NOT_YET', 'REMINDED')
         AND (
-        mc.scheduledDate < :today
-        OR (mc.scheduledDate = :today AND ms.takeTime < :graceLimit)
+        mc.scheduledDate < :limitDate
+        OR (mc.scheduledDate = :limitDate AND ms.takeTime <= :limitTime)
         )
     """)
     List<MedicationCalendar> findOverdueMedications(
-            @Param("today") LocalDate today,
-            @Param("graceLimit") LocalTime graceLimit
+            @Param("limitDate") LocalDate limitDate,
+            @Param("limitTime") LocalTime limitTime
     );
 
     @Query("""
