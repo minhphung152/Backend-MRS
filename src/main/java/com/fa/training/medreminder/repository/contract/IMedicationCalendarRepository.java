@@ -137,4 +137,23 @@ public interface IMedicationCalendarRepository extends JpaRepository<MedicationC
             @Param("month") Integer month,
             @Param("day") Integer day
     );
+
+    @Query("""
+        SELECT mc FROM MedicationCalendar mc
+        JOIN FETCH mc.medicationSchedule ms
+        JOIN FETCH ms.prescriptionDetail pd
+        JOIN FETCH pd.medicine med
+        JOIN FETCH pd.prescription p
+        JOIN FETCH p.patient pat
+        JOIN FETCH pat.account acc
+        WHERE (:year IS NULL OR YEAR(mc.scheduledDate) = :year)
+        AND (:month IS NULL OR MONTH(mc.scheduledDate) = :month)
+        AND (:day IS NULL OR DAY(mc.scheduledDate) = :day)
+        ORDER BY mc.scheduledDate ASC, ms.takeTime ASC
+    """)
+    List<MedicationCalendar> findAllWithDateFilters(
+            @Param("year") Integer year,
+            @Param("month") Integer month,
+            @Param("day") Integer day
+    );
 }

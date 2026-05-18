@@ -16,6 +16,8 @@ public interface IMedicationCalendarService {
 
     ApiResponse<List<MedicationCalendarDetailDto>> getCalendarDetails(String username, Integer year, Integer month, Integer day);
 
+    ApiResponse<List<MedicationCalendarDetailDto>> getAllCalendarDetails(Integer year, Integer month, Integer day);
+
     ApiResponse<String> updateMedicationStatus(Long calendarId, MedicationStatus newStatus, String loggedInUsername);
 
     ApiResponse<String> updateStatusByScheduleId(Long scheduleId, LocalDate scheduledDate, MedicationStatus newStatus, String username);

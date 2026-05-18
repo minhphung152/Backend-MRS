@@ -61,8 +61,8 @@ public class MedicationCalendarController {
 
     @GetMapping("/details")
     @Operation(
-            summary = "Get medication schedule with full details",
-            description = "Patient views their calendar entries with medicine and prescription details. All query params optional: year, month, day."
+            summary = "Get my medication calendar with full details (Patient)",
+            description = "Patient views ONLY their own calendar entries, with full medicine and prescription details. All date params optional: year, month, day."
     )
     public ApiResponse<List<MedicationCalendarDetailDto>> getCalendarDetails(
             @RequestParam(required = false) Integer year,
@@ -71,6 +71,19 @@ public class MedicationCalendarController {
             Principal principal
     ) {
         return medicationCalendarService.getCalendarDetails(principal.getName(), year, month, day);
+    }
+
+    @GetMapping("/details/all")
+    @Operation(
+            summary = "Get ALL patients' medication calendar with full details (Doctor/Admin)",
+            description = "Returns calendar entries for ALL patients. All date params optional: year, month, day."
+    )
+    public ApiResponse<List<MedicationCalendarDetailDto>> getAllCalendarDetails(
+            @RequestParam(required = false) Integer year,
+            @RequestParam(required = false) Integer month,
+            @RequestParam(required = false) Integer day
+    ) {
+        return medicationCalendarService.getAllCalendarDetails(year, month, day);
     }
 
     @GetMapping(path = "/reports/compliance/{prescriptionId}")

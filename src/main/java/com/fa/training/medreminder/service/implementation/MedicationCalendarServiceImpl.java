@@ -48,6 +48,13 @@ public class MedicationCalendarServiceImpl implements IMedicationCalendarService
     }
 
     @Override
+    public ApiResponse<List<MedicationCalendarDetailDto>> getAllCalendarDetails(Integer year, Integer month, Integer day) {
+        List<MedicationCalendar> calendars = medicationCalendarRepository.findAllWithDateFilters(year, month, day);
+        List<MedicationCalendarDetailDto> result = calendars.stream().map(mapper::toDetailDto).toList();
+        return ApiResponse.success(result);
+    }
+
+    @Override
     @Transactional
     public ApiResponse<String> updateMedicationStatus(Long calendarId, MedicationStatus newStatus, String loggedInUsername) {
 
