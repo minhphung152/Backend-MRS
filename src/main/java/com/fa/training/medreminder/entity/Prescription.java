@@ -53,6 +53,7 @@ public class Prescription {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
+    @ToString.Exclude
     @OneToMany(mappedBy = "prescription", cascade = CascadeType.ALL)
     private List<PrescriptionDetail> prescriptionDetailList;
 

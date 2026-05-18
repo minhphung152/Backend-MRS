@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface IMedicationCalendarRepository extends JpaRepository<MedicationCalendar, Long> {
@@ -100,4 +101,59 @@ public interface IMedicationCalendarRepository extends JpaRepository<MedicationC
         AND mc.status = 'NOT_YET'
     """)
     List<MedicationCalendar> findPendingSchedules(@Param("prescriptionId") Long prescriptionId);
+
+    @Query("""
+        SELECT mc FROM MedicationCalendar mc
+        JOIN FETCH mc.medicationSchedule ms
+        JOIN FETCH ms.prescriptionDetail pd
+        JOIN FETCH pd.prescription p
+        JOIN FETCH p.patient pat
+        JOIN FETCH pat.account acc
+        WHERE ms.id = :scheduleId
+        AND mc.scheduledDate = :scheduledDate
+    """)
+    Optional<MedicationCalendar> findByScheduleIdAndDate(
+            @Param("scheduleId") Long scheduleId,
+            @Param("scheduledDate") LocalDate scheduledDate
+    );
+
+    @Query("""
+        SELECT mc FROM MedicationCalendar mc
+        JOIN FETCH mc.medicationSchedule ms
+        JOIN FETCH ms.prescriptionDetail pd
+        JOIN FETCH pd.medicine med
+        JOIN FETCH pd.prescription p
+        JOIN FETCH p.patient pat
+        JOIN FETCH pat.account acc
+        WHERE acc.username = :username
+        AND (:year IS NULL OR YEAR(mc.scheduledDate) = :year)
+        AND (:month IS NULL OR MONTH(mc.scheduledDate) = :month)
+        AND (:day IS NULL OR DAY(mc.scheduledDate) = :day)
+        ORDER BY mc.scheduledDate ASC, ms.takeTime ASC
+    """)
+    List<MedicationCalendar> findByUsernameWithDateFilters(
+            @Param("username") String username,
+            @Param("year") Integer year,
+            @Param("month") Integer month,
+            @Param("day") Integer day
+    );
+
+    @Query("""
+        SELECT mc FROM MedicationCalendar mc
+        JOIN FETCH mc.medicationSchedule ms
+        JOIN FETCH ms.prescriptionDetail pd
+        JOIN FETCH pd.medicine med
+        JOIN FETCH pd.prescription p
+        JOIN FETCH p.patient pat
+        JOIN FETCH pat.account acc
+        WHERE (:year IS NULL OR YEAR(mc.scheduledDate) = :year)
+        AND (:month IS NULL OR MONTH(mc.scheduledDate) = :month)
+        AND (:day IS NULL OR DAY(mc.scheduledDate) = :day)
+        ORDER BY mc.scheduledDate ASC, ms.takeTime ASC
+    """)
+    List<MedicationCalendar> findAllWithDateFilters(
+            @Param("year") Integer year,
+            @Param("month") Integer month,
+            @Param("day") Integer day
+    );
 }
