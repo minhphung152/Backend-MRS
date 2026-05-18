@@ -86,14 +86,22 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
         Prescription savedPrescription = prescriptionDal.save(prescription);
 
         List<PrescriptionDetailWithSchedulesResponseDto> result =
-                saveMedicineItems(savedPrescription, dto.getItems(), username);
+                saveMedicineItems(savedPrescription, dto.getItems());
+
+        // Generate calendars once after all medicines are saved
+        List<PrescriptionDetail> allDetails = prescriptionDetailDal.findByPrescriptionId(savedPrescription.getId());
+        for (PrescriptionDetail detail : allDetails) {
+            List<MedicationSchedule> schedules = medicationScheduleDal.findByPrescriptionDetailId(detail.getId());
+            detail.setMedicationSchedules(schedules);
+        }
+        medicationCalendarService.generateCalendarsForPrescription(allDetails);
 
         return ApiResponse.success("Prescription created successfully", result);
     }
 
     private List<PrescriptionDetailWithSchedulesResponseDto> saveMedicineItems(
             Prescription prescription,
-            List<AddMedicineItemDto> medicines, String username
+            List<AddMedicineItemDto> medicines
     ) {
         List<PrescriptionDetailWithSchedulesResponseDto> result = new ArrayList<>();
 
@@ -129,15 +137,7 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
                 scheduleResponses.add(medicationScheduleMapper.toDto(savedSchedule));
             }
 
-            updateStatusByPatient(
-                    prescription.getId(),
-                    PrescriptionStatus.ACTIVE,
-                    username
-            );
-
-            result.add(
-                    prescriptionDetailMapper.toDtoWithSchedules(savedDetail, scheduleResponses)
-            );
+            result.add(prescriptionDetailMapper.toDtoWithSchedules(savedDetail, scheduleResponses));
         }
 
         return result;
@@ -348,20 +348,17 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
         prescription.setStatus(status);
         Prescription saved = prescriptionDal.save(prescription);
 
-        if (    status == PrescriptionStatus.ACTIVE) {
+        if (status == PrescriptionStatus.ACTIVE) {
             List<PrescriptionDetail> memoryDetails =
                     prescriptionDetailDal.findByPrescriptionId(saved.getId());
 
             for (PrescriptionDetail detail : memoryDetails) {
                 List<MedicationSchedule> memorySchedules =
                         medicationScheduleDal.findByPrescriptionDetailId(detail.getId());
-
                 detail.setMedicationSchedules(memorySchedules);
             }
 
-            saved.setPrescriptionDetailList(memoryDetails);
-
-            medicationCalendarService.generateCalendarsForPrescription(saved);
+            medicationCalendarService.generateCalendarsForPrescription(memoryDetails);
         }
 
         ApiResponse.success(
