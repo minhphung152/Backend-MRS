@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 @Service
-public class EmailService implements IEmailService {
+public class EmailServiceImpl implements IEmailService {
 
     @Autowired
     private JavaMailSender mailSender;
@@ -28,7 +28,7 @@ public class EmailService implements IEmailService {
     private PasswordEncoder passwordEncoder;
 
     @Override
-    public ApiResponse<String> sendEmail(EmailRequest request) {
+    public ApiResponse<String> sendEmailForgetPassword(EmailRequest request) {
 
         Optional<Account> accountOptional = accountRepository.findByEmail(request.getTo());
 
@@ -48,6 +48,25 @@ public class EmailService implements IEmailService {
         message.setTo(request.getTo());
         message.setSubject("Mã OTP đặt lại mật khẩu");
         message.setText("Mã OTP của bạn là: " + otp + "\nMã có hiệu lực trong 2 phút.");
+
+        mailSender.send(message);
+
+        return ApiResponse.success("Gửi email thành công");
+    }
+
+    @Override
+    public ApiResponse<String> sendEmailNotification(EmailRequest request) {
+        Optional<Account> accountOptional = accountRepository.findByEmail(request.getTo());
+
+        if(accountOptional.isEmpty()) {
+            return ApiResponse.error("Không tìm thấy email này");
+        }
+
+        SimpleMailMessage message = new SimpleMailMessage();
+
+        message.setTo(request.getTo());
+        message.setSubject(request.getSubject());
+        message.setText(request.getContent());
 
         mailSender.send(message);
 

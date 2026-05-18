@@ -7,7 +7,9 @@ import com.fa.training.medreminder.dto.email.ResetPasswordRequest;
 
 public interface IEmailService {
 
-    ApiResponse<String> sendEmail(EmailRequest request);
+    ApiResponse<String> sendEmailForgetPassword(EmailRequest request);
+
+    ApiResponse<String> sendEmailNotification(EmailRequest request);
 
     void resetPassword(ResetPasswordRequest request);
 
