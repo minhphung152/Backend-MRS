@@ -49,6 +49,12 @@ public class NotificationServiceImpl implements INotificationService {
         String username =  saved.getAccount().getUsername();
         Account account = accountRepository.findById(saved.getAccount().getId()).get();
 
+        EmailRequest request = new EmailRequest();
+        request.setTo(account.getEmail());
+        request.setSubject(notification.getTitle());
+        request.setContent(notification.getDescription());
+
+        emailService.sendEmailNotification(request);
 
         messagingTemplate.convertAndSendToUser(
                 username,
@@ -57,13 +63,6 @@ public class NotificationServiceImpl implements INotificationService {
         );
 
 
-
-        EmailRequest request = new EmailRequest();
-        request.setTo(account.getEmail());
-        request.setSubject(notification.getTitle());
-        request.setContent(notification.getDescription());
-
-        emailService.sendEmailNotification(request);
 
     }
 

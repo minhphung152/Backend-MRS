@@ -269,7 +269,13 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
                 }
             }
         }
+        if (prescription.getStatus() == PrescriptionStatus.ACTIVE) {
 
+            medicationCalendarService
+                    .cancelFutureSchedulesForPrescription(prescriptionId);
+
+            regenerateCalendarsForPrescription(prescription);
+        }
         return ApiResponse.success(
                 "Prescription medicines updated successfully",
                 null
@@ -774,6 +780,23 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
                 .orElseThrow(() -> new ResourceNotFoundException("Account not found: " + username));
         return Optional.ofNullable(patientDal.getPatientByAccountId(account.getId()))
                 .orElseThrow(() -> new ResourceNotFoundException("Patient profile not found for account: " + username));
+    }
+
+
+    private void regenerateCalendarsForPrescription(Prescription prescription) {
+
+        List<PrescriptionDetail> details =
+                prescriptionDetailDal.findByPrescriptionId(prescription.getId());
+
+        for (PrescriptionDetail detail : details) {
+
+            List<MedicationSchedule> schedules =
+                    medicationScheduleDal.findByPrescriptionDetailId(detail.getId());
+
+            detail.setMedicationSchedules(schedules);
+        }
+
+        medicationCalendarService.generateCalendarsForPrescription(details);
     }
 
 }
