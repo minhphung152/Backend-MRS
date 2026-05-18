@@ -349,7 +349,7 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
         prescription.setStatus(status);
         Prescription saved = prescriptionDal.save(prescription);
 
-        if (oldStatus == PrescriptionStatus.DRAFT && status == PrescriptionStatus.ACTIVE) {
+        if (    status == PrescriptionStatus.ACTIVE) {
             List<PrescriptionDetail> memoryDetails =
                     prescriptionDetailDal.findByPrescriptionId(saved.getId());
 
