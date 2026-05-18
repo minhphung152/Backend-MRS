@@ -1,6 +1,7 @@
 package com.fa.training.medreminder.controller;
 
 import com.fa.training.medreminder.common.ApiResponse;
+import com.fa.training.medreminder.dto.medicationCalendar.MedicationCalendarDetailDto;
 import com.fa.training.medreminder.dto.medicationCalendar.MedicationCalendarResponseDto;
 import com.fa.training.medreminder.dto.report.ComplianceReportDto;
 import com.fa.training.medreminder.entity.enums.MedicationStatus;
@@ -13,6 +14,8 @@ import org.springframework.web.bind.annotation.*;
 import java.security.Principal;
 import java.time.LocalDate;
 import java.util.List;
+
+import io.swagger.v3.oas.annotations.Operation;
 
 @RestController
 @RequestMapping("api/calendar")
@@ -38,9 +41,36 @@ public class MedicationCalendarController {
             @RequestParam MedicationStatus status,
             Principal principal
     ) {
-        String loggedInUsername = principal.getName();
+        return medicationCalendarService.updateMedicationStatus(calendarId, status, principal.getName());
+    }
 
-        return medicationCalendarService.updateMedicationStatus(calendarId, status, loggedInUsername);
+    @PatchMapping("/by-schedule/{scheduleId}/status")
+    @Operation(
+            summary = "Update calendar status by scheduleId",
+            description = "Used by FE after receiving a WebSocket notification. Pass medicationScheduleId and the scheduledDate (from sentAt field of the notification)."
+    )
+    public ApiResponse<String> updateStatusBySchedule(
+            @PathVariable Long scheduleId,
+            @RequestParam MedicationStatus status,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            Principal principal
+    ) {
+        LocalDate targetDate = (date != null) ? date : LocalDate.now();
+        return medicationCalendarService.updateStatusByScheduleId(scheduleId, targetDate, status, principal.getName());
+    }
+
+    @GetMapping("/details")
+    @Operation(
+            summary = "Get medication schedule with full details",
+            description = "Patient views their calendar entries with medicine and prescription details. All query params optional: year, month, day."
+    )
+    public ApiResponse<List<MedicationCalendarDetailDto>> getCalendarDetails(
+            @RequestParam(required = false) Integer year,
+            @RequestParam(required = false) Integer month,
+            @RequestParam(required = false) Integer day,
+            Principal principal
+    ) {
+        return medicationCalendarService.getCalendarDetails(principal.getName(), year, month, day);
     }
 
     @GetMapping(path = "/reports/compliance/{prescriptionId}")

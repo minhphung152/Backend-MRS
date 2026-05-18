@@ -1,6 +1,7 @@
 package com.fa.training.medreminder.service.implementation;
 
 import com.fa.training.medreminder.common.ApiResponse;
+import com.fa.training.medreminder.dto.medicationCalendar.MedicationCalendarDetailDto;
 import com.fa.training.medreminder.dto.medicationCalendar.MedicationCalendarResponseDto;
 import com.fa.training.medreminder.dto.report.ComplianceReportDto;
 import com.fa.training.medreminder.entity.MedicationCalendar;
@@ -34,12 +35,16 @@ public class MedicationCalendarServiceImpl implements IMedicationCalendarService
 
     @Override
     public ApiResponse<List<MedicationCalendarResponseDto>> getUserCalendars(String username, LocalDate startDate, LocalDate endDate) {
-
         List<MedicationCalendar> calendars = medicationCalendarRepository.findUserCalendarsByDateRange(username, startDate, endDate);
-
         List<MedicationCalendarResponseDto> calendarDto = calendars.stream().map(mapper::toDto).toList();
-
         return ApiResponse.success(calendarDto);
+    }
+
+    @Override
+    public ApiResponse<List<MedicationCalendarDetailDto>> getCalendarDetails(String username, Integer year, Integer month, Integer day) {
+        List<MedicationCalendar> calendars = medicationCalendarRepository.findByUsernameWithDateFilters(username, year, month, day);
+        List<MedicationCalendarDetailDto> result = calendars.stream().map(mapper::toDetailDto).toList();
+        return ApiResponse.success(result);
     }
 
     @Override
@@ -57,6 +62,41 @@ public class MedicationCalendarServiceImpl implements IMedicationCalendarService
                 .getPrescription().getPatient().getAccount().getUsername();
 
         if (!ownerUsername.equals(loggedInUsername)) {
+            throw new UnauthorizedException("You do not have permission to update this medication.");
+        }
+
+        if (calendar.getStatus() == MedicationStatus.MISSING) {
+            throw new IllegalStateException("Cannot update medication that has already marked as MISSING");
+        }
+
+        calendar.setStatus(newStatus);
+
+        if (newStatus == MedicationStatus.TAKEN) {
+            calendar.setTakenAt(LocalDateTime.now());
+        }
+
+        medicationCalendarRepository.save(calendar);
+
+        return ApiResponse.success("Update medication status successfully.");
+    }
+
+    @Override
+    @Transactional
+    public ApiResponse<String> updateStatusByScheduleId(Long scheduleId, LocalDate scheduledDate, MedicationStatus newStatus, String username) {
+
+        if (newStatus != MedicationStatus.TAKEN && newStatus != MedicationStatus.SKIPPED) {
+            throw new IllegalArgumentException("Patients can only mark medication as TAKEN or SKIPPED");
+        }
+
+        MedicationCalendar calendar = medicationCalendarRepository
+                .findByScheduleIdAndDate(scheduleId, scheduledDate)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "No calendar found for scheduleId " + scheduleId + " on " + scheduledDate));
+
+        String ownerUsername = calendar.getMedicationSchedule().getPrescriptionDetail()
+                .getPrescription().getPatient().getAccount().getUsername();
+
+        if (!ownerUsername.equals(username)) {
             throw new UnauthorizedException("You do not have permission to update this medication.");
         }
 
