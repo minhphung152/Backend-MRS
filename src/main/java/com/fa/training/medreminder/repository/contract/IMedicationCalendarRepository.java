@@ -1,6 +1,7 @@
 package com.fa.training.medreminder.repository.contract;
 
 import com.fa.training.medreminder.entity.MedicationCalendar;
+import com.fa.training.medreminder.repository.projection.ComplianceStatsProjection;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -155,5 +156,24 @@ public interface IMedicationCalendarRepository extends JpaRepository<MedicationC
             @Param("year") Integer year,
             @Param("month") Integer month,
             @Param("day") Integer day
+    );
+
+    @Query("""
+        SELECT 
+            COUNT(mc.id) as totalDoses, 
+            SUM(CASE WHEN mc.status = 'TAKEN' THEN 1 ELSE 0 END) as takenDoses
+        FROM MedicationCalendar mc
+        JOIN mc.medicationSchedule ms
+        JOIN ms.prescriptionDetail pd
+        JOIN pd.prescription p
+        JOIN p.patient pat
+        JOIN pat.account acc
+        WHERE acc.username = :username
+        AND mc.scheduledDate >= :startDate
+        AND mc.scheduledDate <= CURRENT_DATE
+    """)
+    ComplianceStatsProjection getGlobalComplianceStats(
+            @Param("username") String username,
+            @Param("startDate") LocalDate startDate
     );
 }

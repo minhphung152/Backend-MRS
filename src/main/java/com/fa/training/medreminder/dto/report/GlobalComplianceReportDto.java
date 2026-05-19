@@ -9,9 +9,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class ComplianceReportDto {
-    private Long prescriptionId;
-    private String prescriptionName;
+public class GlobalComplianceReportDto {
     private int totalScheduledDoses;
     private int takenDoses;
     private int missedOrSkippedDoses;

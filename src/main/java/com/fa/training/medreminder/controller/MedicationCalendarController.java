@@ -3,7 +3,7 @@ package com.fa.training.medreminder.controller;
 import com.fa.training.medreminder.common.ApiResponse;
 import com.fa.training.medreminder.dto.medicationCalendar.MedicationCalendarDetailDto;
 import com.fa.training.medreminder.dto.medicationCalendar.MedicationCalendarResponseDto;
-import com.fa.training.medreminder.dto.report.ComplianceReportDto;
+import com.fa.training.medreminder.dto.report.GlobalComplianceReportDto;
 import com.fa.training.medreminder.entity.enums.MedicationStatus;
 import com.fa.training.medreminder.service.contract.IMedicationCalendarService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -86,12 +86,12 @@ public class MedicationCalendarController {
         return medicationCalendarService.getAllCalendarDetails(year, month, day);
     }
 
-    @GetMapping(path = "/reports/compliance/{prescriptionId}")
-    public ApiResponse<ComplianceReportDto> getPrescriptionCompliance(
-            @PathVariable Long prescriptionId,
+    @GetMapping(path = "/reports/compliance")
+    public ApiResponse<GlobalComplianceReportDto> getGlobalCompliance(
+            @RequestParam(defaultValue = "7") int days,
             Principal principal
     ) {
         String username = principal.getName();
-        return medicationCalendarService.getComplianceStats(prescriptionId, username);
+        return medicationCalendarService.getGlobalComplianceStats(username, days);
     }
 }
