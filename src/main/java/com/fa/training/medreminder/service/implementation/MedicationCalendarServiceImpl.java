@@ -258,4 +258,11 @@ public class MedicationCalendarServiceImpl implements IMedicationCalendarService
 
         medicationCalendarRepository.saveAll(pendingSchedules);
     }
+
+    @Override
+    public ApiResponse<List<MedicationCalendarDetailDto>> getHistory(String username, LocalDate startDate, LocalDate endDate) {
+        List<MedicationCalendar> history = medicationCalendarRepository.getPatientHistory(username, startDate, endDate);
+        List<MedicationCalendarDetailDto> result = history.stream().map(mapper::toDetailDto).toList();
+        return ApiResponse.success(result);
+    }
 }

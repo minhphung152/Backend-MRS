@@ -86,12 +86,22 @@ public class MedicationCalendarController {
         return medicationCalendarService.getAllCalendarDetails(year, month, day);
     }
 
-    @GetMapping(path = "/reports/compliance")
+    @GetMapping("/reports/compliance")
     public ApiResponse<GlobalComplianceReportDto> getGlobalCompliance(
             @RequestParam(defaultValue = "7") int days,
             Principal principal
     ) {
         String username = principal.getName();
         return medicationCalendarService.getGlobalComplianceStats(username, days);
+    }
+
+    @GetMapping("/history")
+    public ApiResponse<List<MedicationCalendarDetailDto>> getHistory(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
+            Principal principal
+    ) {
+        String username = principal.getName();
+        return medicationCalendarService.getHistory(username, startDate, endDate);
     }
 }

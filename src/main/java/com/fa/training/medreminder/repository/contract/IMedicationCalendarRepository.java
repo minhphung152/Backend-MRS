@@ -176,4 +176,24 @@ public interface IMedicationCalendarRepository extends JpaRepository<MedicationC
             @Param("username") String username,
             @Param("startDate") LocalDate startDate
     );
+
+    @Query("""
+        SELECT mc FROM MedicationCalendar mc
+        JOIN FETCH mc.medicationSchedule ms
+        JOIN FETCH ms.prescriptionDetail pd
+        JOIN FETCH pd.medicine med
+        JOIN FETCH pd.prescription p
+        JOIN FETCH p.patient pat
+        JOIN FETCH pat.account acc
+        WHERE acc.username = :username
+        AND mc.scheduledDate >= :startDate
+        AND mc.scheduledDate <= :endDate
+        AND mc.status IN ('TAKEN', 'MISSING', 'SKIPPED')
+        ORDER BY mc.scheduledDate DESC, ms.takeTime DESC
+    """)
+    List<MedicationCalendar> getPatientHistory(
+            @Param("username") String username,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate
+    );
 }

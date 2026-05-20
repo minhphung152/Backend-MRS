@@ -27,4 +27,6 @@ public interface IMedicationCalendarService {
     void generateCalendarsForPrescription(List<PrescriptionDetail> details);
 
     void cancelFutureSchedulesForPrescription(Long prescriptionId);
+
+    ApiResponse<List<MedicationCalendarDetailDto>> getHistory(String username, LocalDate startDate, LocalDate endDate);
 }
