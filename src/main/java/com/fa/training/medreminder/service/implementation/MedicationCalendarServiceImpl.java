@@ -3,7 +3,7 @@ package com.fa.training.medreminder.service.implementation;
 import com.fa.training.medreminder.common.ApiResponse;
 import com.fa.training.medreminder.dto.medicationCalendar.MedicationCalendarDetailDto;
 import com.fa.training.medreminder.dto.medicationCalendar.MedicationCalendarResponseDto;
-import com.fa.training.medreminder.dto.report.ComplianceReportDto;
+import com.fa.training.medreminder.dto.report.GlobalComplianceReportDto;
 import com.fa.training.medreminder.entity.MedicationCalendar;
 import com.fa.training.medreminder.entity.MedicationSchedule;
 import com.fa.training.medreminder.entity.PrescriptionDetail;
@@ -13,6 +13,7 @@ import com.fa.training.medreminder.exception.ResourceNotFoundException;
 import com.fa.training.medreminder.exception.UnauthorizedException;
 import com.fa.training.medreminder.mapper.MedicationCalendarMapper;
 import com.fa.training.medreminder.repository.contract.IMedicationCalendarRepository;
+import com.fa.training.medreminder.repository.projection.ComplianceStatsProjection;
 import com.fa.training.medreminder.service.contract.IMedicationCalendarService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -123,35 +124,33 @@ public class MedicationCalendarServiceImpl implements IMedicationCalendarService
     }
 
     @Override
-    public ApiResponse<ComplianceReportDto> getComplianceStats(Long prescriptionId, String username) {
-        Object[][] stats = medicationCalendarRepository.getComplianceStats(prescriptionId, username);
+    public ApiResponse<GlobalComplianceReportDto> getGlobalComplianceStats(String username, int days) {
+        // Calculate how far back to look based on the requested days
+        LocalDate startDate = LocalDate.now().minusDays(days);
 
-        // If the array is empty or the first row is null, it means no record exist yet.
-        if (stats == null || stats.length == 0 || stats[0][0] == null) {
-            throw new ResourceNotFoundException("No calendar records found for this prescription.");
+        ComplianceStatsProjection stats = medicationCalendarRepository.getGlobalComplianceStats(username, startDate);
+
+        long total = (stats != null && stats.getTotalDoses() != null) ? stats.getTotalDoses() : 0L;
+        long taken = (stats != null && stats.getTakenDoses() != null) ? stats.getTakenDoses() : 0L;
+
+        // If no pills were scheduled in this window, return 0% safely
+        if (total == 0) {
+            return ApiResponse.success(GlobalComplianceReportDto.builder()
+                    .totalScheduledDoses(0)
+                    .takenDoses(0)
+                    .missedOrSkippedDoses(0)
+                    .adherencePercentage(0.0)
+                    .build());
         }
 
-        long totalDoses = (long) stats[0][0];
-        long takenDoses = stats [0][1] != null ? (long) stats[0][1] : 0L;
+        double percentage = ((double) taken / total) * 100.0;
 
-        // Prevent divide by 0
-        if (totalDoses == 0) {
-            totalDoses = 1;
-        }
-
-        // Calculate the Proportion of Days Covered
-        double adherencePercentage = ((double) takenDoses / totalDoses) * 100.0;
-
-        ComplianceReportDto report = new ComplianceReportDto();
-        report.setPrescriptionId(prescriptionId);
-        report.setTotalScheduledDoses((int) totalDoses);
-        report.setTakenDoses((int) takenDoses);
-        report.setMissedOrSkippedDoses((int) (totalDoses - takenDoses));
-
-        // Round to 1 decimal place
-        report.setAdherencePercentage(Math.round(adherencePercentage * 10.0) / 10.0);
-
-        return ApiResponse.success(report);
+        return ApiResponse.success(GlobalComplianceReportDto.builder()
+                .totalScheduledDoses((int) total)
+                .takenDoses((int) taken)
+                .missedOrSkippedDoses((int) (total - taken))
+                .adherencePercentage(Math.round(percentage * 10.0) / 10.0) // Round to 1 decimal
+                .build());
     }
 
     @Override
