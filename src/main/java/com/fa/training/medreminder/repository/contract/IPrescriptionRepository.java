@@ -10,4 +10,5 @@ import java.util.List;
 public interface IPrescriptionRepository extends JpaRepository<Prescription, Long> {
     List<Prescription> findByDoctorId(Long doctorId);
     List<Prescription> findByPatientId(Long patientId);
+    List<Prescription> findByDoctorIdAndPatientId(Long doctorId, Long patientId);
 }

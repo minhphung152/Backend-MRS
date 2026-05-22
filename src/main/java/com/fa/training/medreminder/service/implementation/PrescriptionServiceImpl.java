@@ -584,6 +584,22 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
     }
 
     @Override
+    public ApiResponse<List<PrescriptionResponseDto>> findMyPrescriptionsByPatient(String username, Long patientId) {
+        Doctor doctor = resolveDoctor(username);
+
+        patientDal.getPatientById(patientId)
+                .orElseThrow(() -> new ResourceNotFoundException("Patient not found with id: " + patientId));
+
+        List<PrescriptionResponseDto> responseList = prescriptionDal
+                .findByDoctorIdAndPatientId(doctor.getId(), patientId)
+                .stream()
+                .map(prescriptionMapper::toDto)
+                .toList();
+
+        return ApiResponse.success("Prescriptions retrieved successfully", responseList);
+    }
+
+    @Override
     @Transactional
     public ApiResponse<PrescriptionResponseDto> updatePrescription(Long prescriptionId, UpdatePrescriptionDto dto, String username) {
         Doctor doctor = resolveDoctor(username);

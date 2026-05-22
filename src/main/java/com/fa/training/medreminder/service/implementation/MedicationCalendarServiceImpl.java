@@ -4,6 +4,7 @@ import com.fa.training.medreminder.common.ApiResponse;
 import com.fa.training.medreminder.dto.medicationCalendar.MedicationCalendarDetailDto;
 import com.fa.training.medreminder.dto.medicationCalendar.MedicationCalendarResponseDto;
 import com.fa.training.medreminder.dto.report.GlobalComplianceReportDto;
+import com.fa.training.medreminder.dto.report.PrescriptionCalendarReportDto;
 import com.fa.training.medreminder.entity.MedicationCalendar;
 import com.fa.training.medreminder.entity.MedicationSchedule;
 import com.fa.training.medreminder.entity.PrescriptionDetail;
@@ -264,5 +265,73 @@ public class MedicationCalendarServiceImpl implements IMedicationCalendarService
         List<MedicationCalendar> history = medicationCalendarRepository.getPatientHistory(username, startDate, endDate);
         List<MedicationCalendarDetailDto> result = history.stream().map(mapper::toDetailDto).toList();
         return ApiResponse.success(result);
+    }
+
+    @Override
+    public ApiResponse<PrescriptionCalendarReportDto> getPrescriptionCalendarReport(Long prescriptionId) {
+        List<MedicationCalendar> calendars =
+                medicationCalendarRepository.findByPrescriptionIdWithDetails(prescriptionId);
+
+        if (calendars.isEmpty()) {
+            return ApiResponse.success(
+                    "No calendar entries found for prescriptionId: " + prescriptionId,
+                    PrescriptionCalendarReportDto.builder()
+                            .prescriptionId(prescriptionId)
+                            .totalDoses(0)
+                            .takenDoses(0)
+                            .missedDoses(0)
+                            .skippedDoses(0)
+                            .pendingDoses(0)
+                            .compliancePercentage(0.0)
+                            .calendars(List.of())
+                            .build()
+            );
+        }
+
+        // Lấy thông tin prescription & patient từ bản ghi đầu tiên
+        var firstEntry = calendars.get(0);
+        var prescription = firstEntry.getMedicationSchedule().getPrescriptionDetail().getPrescription();
+        String prescriptionName = prescription.getName();
+        String patientName = prescription.getPatient() != null ? prescription.getPatient().getName() : null;
+
+        // Tính thống kê
+        int takenDoses    = 0;
+        int missedDoses   = 0;
+        int skippedDoses  = 0;
+        int pendingDoses  = 0;
+
+        for (MedicationCalendar cal : calendars) {
+            switch (cal.getStatus()) {
+                case TAKEN    -> takenDoses++;
+                case MISSING  -> missedDoses++;
+                case SKIPPED  -> skippedDoses++;
+                default       -> pendingDoses++; // NOT_YET, REMINDED
+            }
+        }
+
+        int totalDoses = calendars.size();
+        int doneOrMissed = takenDoses + missedDoses;
+        double compliancePercentage = doneOrMissed > 0
+                ? Math.round((takenDoses * 100.0 / doneOrMissed) * 10.0) / 10.0
+                : 0.0;
+
+        List<MedicationCalendarDetailDto> calendarDtos = calendars.stream()
+                .map(mapper::toDetailDto)
+                .toList();
+
+        PrescriptionCalendarReportDto report = PrescriptionCalendarReportDto.builder()
+                .prescriptionId(prescriptionId)
+                .prescriptionName(prescriptionName)
+                .patientName(patientName)
+                .totalDoses(totalDoses)
+                .takenDoses(takenDoses)
+                .missedDoses(missedDoses)
+                .skippedDoses(skippedDoses)
+                .pendingDoses(pendingDoses)
+                .compliancePercentage(compliancePercentage)
+                .calendars(calendarDtos)
+                .build();
+
+        return ApiResponse.success("Prescription calendar report retrieved successfully", report);
     }
 }

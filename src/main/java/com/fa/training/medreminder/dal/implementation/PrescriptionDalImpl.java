@@ -36,6 +36,11 @@ public class PrescriptionDalImpl implements IPrescriptionDal {
     }
 
     @Override
+    public List<Prescription> findByDoctorIdAndPatientId(Long doctorId, Long patientId) {
+        return prescriptionRepository.findByDoctorIdAndPatientId(doctorId, patientId);
+    }
+
+    @Override
     public void deleteById(Long id) {
         prescriptionRepository.deleteById(id);
     }

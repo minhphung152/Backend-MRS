@@ -107,6 +107,19 @@ public interface IMedicationCalendarRepository extends JpaRepository<MedicationC
         SELECT mc FROM MedicationCalendar mc
         JOIN FETCH mc.medicationSchedule ms
         JOIN FETCH ms.prescriptionDetail pd
+        JOIN FETCH pd.medicine med
+        JOIN FETCH pd.prescription p
+        JOIN FETCH p.patient pat
+        JOIN FETCH pat.account acc
+        WHERE p.id = :prescriptionId
+        ORDER BY mc.scheduledDate ASC, ms.takeTime ASC
+    """)
+    List<MedicationCalendar> findByPrescriptionIdWithDetails(@Param("prescriptionId") Long prescriptionId);
+
+    @Query("""
+        SELECT mc FROM MedicationCalendar mc
+        JOIN FETCH mc.medicationSchedule ms
+        JOIN FETCH ms.prescriptionDetail pd
         JOIN FETCH pd.prescription p
         JOIN FETCH p.patient pat
         JOIN FETCH pat.account acc
