@@ -4,6 +4,7 @@ import com.fa.training.medreminder.common.ApiResponse;
 import com.fa.training.medreminder.dto.medicationCalendar.MedicationCalendarDetailDto;
 import com.fa.training.medreminder.dto.medicationCalendar.MedicationCalendarResponseDto;
 import com.fa.training.medreminder.dto.report.GlobalComplianceReportDto;
+import com.fa.training.medreminder.dto.report.PrescriptionCalendarReportDto;
 import com.fa.training.medreminder.entity.enums.MedicationStatus;
 import com.fa.training.medreminder.service.contract.IMedicationCalendarService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -103,5 +104,17 @@ public class MedicationCalendarController {
     ) {
         String username = principal.getName();
         return medicationCalendarService.getHistory(username, startDate, endDate);
+    }
+
+    @GetMapping("/prescription/{prescriptionId}/report")
+    @Operation(
+            summary = "Get full calendar report by prescription",
+            description = "Returns all medication calendar entries for a prescription, " +
+                    "plus summary stats: totalDoses, takenDoses, missedDoses, skippedDoses, pendingDoses, compliancePercentage."
+    )
+    public ApiResponse<PrescriptionCalendarReportDto> getPrescriptionCalendarReport(
+            @PathVariable Long prescriptionId
+    ) {
+        return medicationCalendarService.getPrescriptionCalendarReport(prescriptionId);
     }
 }

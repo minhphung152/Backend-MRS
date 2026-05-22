@@ -15,5 +15,7 @@ public interface IPrescriptionDal {
 
     List<Prescription> findByPatientId(Long patientId);
 
+    List<Prescription> findByDoctorIdAndPatientId(Long doctorId, Long patientId);
+
     void deleteById(Long id);
 }

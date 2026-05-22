@@ -88,6 +88,18 @@ public class PrescriptionController {
         return prescriptionService.findMyPrescriptions(authentication.getName());
     }
 
+    @GetMapping("/my/patient/{patientId}")
+    @PreAuthorize("hasRole('DOCTOR')")
+    @Operation(
+            summary = "Get my prescriptions for a specific patient",
+            description = "Doctor retrieves all prescriptions they created for a specific patient. DoctorId resolved from JWT token."
+    )
+    public ApiResponse<List<PrescriptionResponseDto>> getMyPrescriptionsByPatient(
+            @PathVariable Long patientId,
+            Authentication authentication) {
+        return prescriptionService.findMyPrescriptionsByPatient(authentication.getName(), patientId);
+    }
+
     @GetMapping("/patientmy")
     @PreAuthorize("hasRole('PATIENT')")
     @Operation(summary = "Get my prescriptions", description = "Patient retrieves their own prescriptions. DoctorId is resolved from JWT token.")

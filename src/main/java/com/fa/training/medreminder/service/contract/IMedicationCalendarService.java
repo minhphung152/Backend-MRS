@@ -4,6 +4,7 @@ import com.fa.training.medreminder.common.ApiResponse;
 import com.fa.training.medreminder.dto.medicationCalendar.MedicationCalendarDetailDto;
 import com.fa.training.medreminder.dto.medicationCalendar.MedicationCalendarResponseDto;
 import com.fa.training.medreminder.dto.report.GlobalComplianceReportDto;
+import com.fa.training.medreminder.dto.report.PrescriptionCalendarReportDto;
 import com.fa.training.medreminder.entity.PrescriptionDetail;
 import com.fa.training.medreminder.entity.enums.MedicationStatus;
 
@@ -29,4 +30,6 @@ public interface IMedicationCalendarService {
     void cancelFutureSchedulesForPrescription(Long prescriptionId);
 
     ApiResponse<List<MedicationCalendarDetailDto>> getHistory(String username, LocalDate startDate, LocalDate endDate);
+
+    ApiResponse<PrescriptionCalendarReportDto> getPrescriptionCalendarReport(Long prescriptionId);
 }
