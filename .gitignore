@@ -13,7 +13,6 @@ target/
 *.ipr
 
 # ===== SENSITIVE CONFIG =====
-src/main/resources/application.yaml
 src/main/resources/application.yml
 src/main/resources/application.properties
 src/main/resources/application-prod.yaml
@@ -29,3 +28,8 @@ logs/
 
 nbactions.xml
 application.yaml
+
+# Environment files
+.env
+.env.*
+!.env.example

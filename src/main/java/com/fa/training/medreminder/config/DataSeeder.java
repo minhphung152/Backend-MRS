@@ -34,22 +34,22 @@
 //    private final IMedicationCalendarRepository calendarRepository;
 //    private final PasswordEncoder passwordEncoder;
 //
-////    @Override
-////    public void run(String... args) {
-////        seedRoles();
-////        seedAdminAccount();
-////        seedDoctorAccounts();
-////        seedPatientAccounts();
-////
-////        log.info("Wiping old schedules and calendars...");
-////        calendarRepository.deleteAll();
-////        medicationScheduleRepository.deleteAll();
-////        prescriptionDetailRepository.deleteAll();
-////        prescriptionRepository.deleteAll();
-////
-////        seedPrescriptionsAndSchedules();
-////        seedMissedMedications();
-////    }
+//    @Override
+//    public void run(String... args) {
+//        seedRoles();
+//        seedAdminAccount();
+//        seedDoctorAccounts();
+//        seedPatientAccounts();
+//
+//        log.info("Wiping old schedules and calendars...");
+//        calendarRepository.deleteAll();
+//        medicationScheduleRepository.deleteAll();
+//        prescriptionDetailRepository.deleteAll();
+//        prescriptionRepository.deleteAll();
+//
+//        seedPrescriptionsAndSchedules();
+//        seedMissedMedications();
+//    }
 //
 //    private void seedRoles() {
 //        if (roleRepository.count() == 0) {
